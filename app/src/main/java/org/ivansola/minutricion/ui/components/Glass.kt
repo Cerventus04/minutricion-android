@@ -39,6 +39,7 @@ import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
@@ -200,20 +201,28 @@ fun LiquidGlass(
                     val blurPx = blur.toPx()
                     val radius = cornerRadius?.toPx()?.coerceAtMost(outlineRadius(size)) ?: outlineRadius(size)
                     val key = listOf(size, m, blurPx, radius, bottomEdgeOnly)
+                    // Lo de detrás se muestrea a MEDIA resolución (FX_SCALE): sale desenfocado de
+                    // todos modos, así que no se nota, y el desenfoque y la lente procesan 4 veces
+                    // menos píxeles. Los cantos y el borde se siguen pintando a resolución completa.
+                    val k = FX_SCALE
                     if (fx.key != key) {
                         fx.key = key
-                        fx.effect = GlassEffects.build(size, m.toFloat(), blurPx, refraction.toPx(),
-                            radius, bottomEdgeOnly)
+                        fx.effect = GlassEffects.build(size * k, m * k, blurPx * k, refraction.toPx() * k,
+                            radius * k, bottomEdgeOnly)
                     }
                     fxLayer.renderEffect = fx.effect
                     val rel = fx.pos - backdrop.origin
-                    fxLayer.record(IntSize(size.width.roundToInt() + 2 * m, size.height.roundToInt() + 2 * m)) {
-                        translate(-rel.x + m, -rel.y + m) { drawLayer(backdrop.layer) }
+                    fxLayer.record(IntSize(((size.width + 2 * m) * k).roundToInt(), ((size.height + 2 * m) * k).roundToInt())) {
+                        scale(k, k, pivot = Offset.Zero) {
+                            translate(-rel.x + m, -rel.y + m) { drawLayer(backdrop.layer) }
+                        }
                     }
                     // base negra opaca: lo grabado es transparente donde no hay nada, y por esos huecos
                     // asomaba NÍTIDO el contenido real de debajo (cantos de tarjetas a través del cristal)
                     drawPath(clip, Color.Black)
-                    clipPath(clip) { translate(-m.toFloat(), -m.toFloat()) { drawLayer(fxLayer) } }
+                    clipPath(clip) {
+                        translate(-m.toFloat(), -m.toFloat()) { scale(1f / k, 1f / k, pivot = Offset.Zero) { drawLayer(fxLayer) } }
+                    }
                     drawPath(clip, tint)   // tono NEGRO (Ivan): sin capa blanca encima
                 } else {
                     // sin RenderEffect: vidrio esmerilado casi opaco, para que el texto se lea
@@ -262,6 +271,9 @@ fun LiquidGlass(
     )
 }
 
+/** Escala a la que se muestrea y procesa lo de detrás del cristal (ver LiquidGlass). */
+private const val FX_SCALE = 0.5f
+
 /** Radio de esquina para el shader: las piezas de cristal son cápsulas o casi. */
 private fun outlineRadius(size: Size) = minOf(size.width, size.height) / 2f
 
@@ -270,13 +282,13 @@ private object GlassEffects {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return null
         val blur = android.graphics.RenderEffect.createBlurEffect(
             blurPx, blurPx, android.graphics.Shader.TileMode.CLAMP)
-        val sat = android.graphics.RenderEffect.createColorFilterEffect(
-            android.graphics.ColorMatrixColorFilter(android.graphics.ColorMatrix().apply { setSaturation(1.6f) }),
-            blur)
         // refracción 0 = solo desenfoque (barras pegadas al borde de la pantalla)
         val out = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && refractPx >= 1f)
-            android.graphics.RenderEffect.createChainEffect(lens(size, margin, refractPx, radius, bottomOnly), sat)
-        else sat
+            // la lente ya aplica la saturación (SATURATION) a cada muestra: una pasada menos
+            android.graphics.RenderEffect.createChainEffect(lens(size, margin, refractPx, radius, bottomOnly), blur)
+        else android.graphics.RenderEffect.createColorFilterEffect(
+            android.graphics.ColorMatrixColorFilter(android.graphics.ColorMatrix().apply { setSaturation(SATURATION) }),
+            blur)
         return out.asComposeRenderEffect()
     }
 
@@ -287,6 +299,7 @@ private object GlassEffects {
         sh.setFloatUniform("margin", margin)
         sh.setFloatUniform("radius", radius)
         sh.setFloatUniform("band", refractPx)
+        sh.setFloatUniform("saturation", SATURATION)
         // la caja de la lente se alarga arriba y a los lados fuera de la pantalla: esos cantos no refractan
         val ext = if (bottomOnly) 4000f else 0f
         sh.setFloatUniform("extX", ext)
@@ -299,6 +312,8 @@ private object GlassEffects {
      * dentro, cada vez más cuanto más cerca del borde (curva cuadrática), como el grueso de un
      * vidrio redondeado. Con un pelín de aberración cromática (R y B separados) en ese mismo canto.
      */
+    private const val SATURATION = 1.6f
+
     private const val LENS_AGSL = """
         uniform shader content;
         uniform float2 box;
@@ -307,6 +322,14 @@ private object GlassEffects {
         uniform float band;
         uniform float extX;
         uniform float extTop;
+        uniform float saturation;
+
+        // = ColorMatrix.setSaturation (mismos pesos); vale en premultiplicado porque no tiene
+        // término constante, y se recorta a [0, alfa] como el filtro de color de Android.
+        half4 sat(half4 c) {
+            half l = dot(c.rgb, half3(0.213, 0.715, 0.072));
+            return half4(clamp(mix(half3(l), c.rgb, half(saturation)), 0.0, c.a), c.a);
+        }
 
         float sdBox(float2 p, float2 b, float r) {
             float2 q = abs(p) - b + r;
@@ -317,7 +340,7 @@ private object GlassEffects {
             float2 hb = float2(box.x + 2.0 * extX, box.y + extTop) * 0.5;
             float2 p = coord - margin - float2(hb.x - extX, hb.y - extTop);
             float d = sdBox(p, hb, radius);
-            if (d > 0.0) { return content.eval(coord); }
+            if (d > 0.0) { return sat(content.eval(coord)); }
             float t = clamp(1.0 + d / band, 0.0, 1.0);
             float e = 1.0;
             float2 n = float2(
@@ -325,9 +348,9 @@ private object GlassEffects {
                 sdBox(p + float2(0.0, e), hb, radius) - sdBox(p - float2(0.0, e), hb, radius));
             n = n / max(length(n), 0.0001);
             float2 off = -n * (t * t * band * 0.9);
-            half4 g = content.eval(coord + off);
-            half r = content.eval(coord + off * 1.12).r;
-            half b = content.eval(coord + off * 0.88).b;
+            half4 g = sat(content.eval(coord + off));
+            half r = sat(content.eval(coord + off * 1.12)).r;
+            half b = sat(content.eval(coord + off * 0.88)).b;
             return half4(r, g.g, b, g.a);
         }
     """

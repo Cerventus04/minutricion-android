@@ -951,11 +951,14 @@ private fun DayScroll(
             bottom = contentPadding.calculateBottomPadding() + 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item { SummaryPager(state, actions) }
+        // Cada fila en su propia capa: al desplazar solo se mueven las capas (no se vuelve a grabar
+        // el dibujo de cada tarjeta en cada fotograma), y el cristal, que repinta lo de debajo,
+        // descarta enteras las filas que no tiene detrás.
+        item { Box(Modifier.graphicsLayer {}) { SummaryPager(state, actions) } }
         items(state.meals, key = { it }, contentType = { "meal" }) { meal ->
-            MealCard(meal, byMeal[meal].orEmpty(), state.hasClipboard, actions)
+            Box(Modifier.graphicsLayer {}) { MealCard(meal, byMeal[meal].orEmpty(), state.hasClipboard, actions) }
         }
-        item { EditButton(actions.onOpenEditView) }
+        item { Box(Modifier.graphicsLayer {}) { EditButton(actions.onOpenEditView) } }
     }
 }
 

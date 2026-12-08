@@ -1,5 +1,6 @@
 package org.ivansola.minutricion.ui.screens
 
+import org.ivansola.minutricion.ui.components.glass
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -43,6 +44,11 @@ import org.ivansola.minutricion.ui.components.BtnYellowBottom
 import org.ivansola.minutricion.ui.components.BtnDarkTop
 import org.ivansola.minutricion.ui.components.BtnDarkBottom
 import org.ivansola.minutricion.ui.theme.Pal
+import org.ivansola.minutricion.data.Stats
+import org.ivansola.minutricion.ui.components.StatGrid
+import org.ivansola.minutricion.ui.components.StatItem
+import org.ivansola.minutricion.ui.components.raisedYellow
+import kotlin.math.abs
 import java.time.LocalDate
 
 /** Detalle de Peso: periodos 3M/12M/Máx, peso balanza/promedio, gráfica e historial con borrar. */
@@ -84,16 +90,22 @@ fun WeightDetailScreen(onClose: () -> Unit) {
                 dates = filtered.map { it.first })
         }
         PillButtonW("Actualizar Progreso") { showDialog = true }
+        WeightStats(filtered, allWeights, curW, profile?.height, profile?.targetWeight, period, today)
         Text("Historial", color = Pal.Text, fontWeight = FontWeight.Bold, fontSize = 15.sp,
             modifier = Modifier.padding(start = 4.dp, top = 4.dp))
+        val prevOf = allWeights.zipWithNext().associate { (a, b) -> b.first to b.second - a.second }
         allWeights.reversed().forEach { (day, kg) ->
             Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Pal.Card)
+                Modifier.fillMaxWidth().glass(RoundedCornerShape(12.dp))
                     .padding(start = 14.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(fechaLarga(LocalDate.parse(day)), color = Pal.Text, fontSize = 13.sp,
                     modifier = Modifier.weight(1f))
+                prevOf[day]?.takeIf { abs(it) >= 0.005 }?.let { dl ->
+                    Text("${if (dl > 0) "+" else ""}${fmtKg(dl)}", color = Pal.Sub, fontSize = 12.sp,
+                        modifier = Modifier.padding(end = 10.dp))
+                }
                 Text("${fmtKg(kg)} kg", color = Pal.Text, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                 Icon(Icons.Rounded.DeleteOutline, null, tint = Pal.Sub,
                     modifier = Modifier.padding(start = 10.dp).size(22.dp).clip(CircleShape)
@@ -139,13 +151,13 @@ private fun StatCol(value: Double?, label: String, dotColor: Color, modifier: Mo
 
 @Composable
 private fun Segmented3(options: List<String>, selected: String, onSelect: (String) -> Unit) {
-    Row(Modifier.fillMaxWidth().height(40.dp).clip(RoundedCornerShape(12.dp))
-        .background(Pal.Card2).padding(3.dp)) {
+    Row(Modifier.fillMaxWidth().height(40.dp).glass(RoundedCornerShape(20.dp)).padding(3.dp)) {
         options.forEach { opt ->
             val active = opt == selected
             Box(
-                Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(10.dp))
-                    .background(if (active) Pal.Yellow else Color.Transparent)
+                Modifier.weight(1f).fillMaxHeight()
+                    .then(if (active) Modifier.raisedYellow(RoundedCornerShape(17.dp), elevation = 0.dp)
+                          else Modifier.clip(RoundedCornerShape(17.dp)))
                     .clickable { onSelect(opt) },
                 contentAlignment = Alignment.Center,
             ) {
@@ -168,3 +180,57 @@ private fun PillButtonW(text: String, onClick: () -> Unit) {
     }
 }
 
+
+/**
+ * Estadísticas del periodo elegido: cambio, ritmo real (regresión), extremos, IMC, cuánto falta al
+ * objetivo y cuándo se llegaría al ritmo actual.
+ */
+@Composable
+private fun WeightStats(
+    period: List<Pair<String, Double>>, all: List<Pair<String, Double>>,
+    cur: Double?, heightCm: Double?, target: Double?, periodName: String, today: LocalDate,
+) {
+    if (all.isEmpty()) return
+    val items = mutableListOf<StatItem>()
+    val rate = Stats.weeklyRate(period)
+    if (period.size >= 2) {
+        val d = period.last().second - period.first().second
+        val pct = d / period.first().second * 100
+        items += StatItem("Cambio (${if (periodName == "Máx") "total" else periodName})",
+            "${if (d > 0) "+" else ""}${fmtKg(d)} kg",
+            note = "${if (pct > 0) "+" else ""}${String.format(java.util.Locale.ROOT, "%.1f", pct)} %")
+    }
+    if (rate != null) {
+        items += StatItem("Ritmo", "${if (rate > 0) "+" else ""}${fmtKg(rate)} kg/sem",
+            note = "${if (rate > 0) "+" else ""}${fmtKg(rate * 30 / 7)} kg/mes")
+    }
+    Stats.changeOver(all, 7, today)?.let {
+        items += StatItem("Últimos 7 días", "${if (it > 0) "+" else ""}${fmtKg(it)} kg")
+    }
+    Stats.changeOver(all, 30, today)?.let {
+        items += StatItem("Últimos 30 días", "${if (it > 0) "+" else ""}${fmtKg(it)} kg")
+    }
+    if (period.isNotEmpty()) {
+        val mn = period.minBy { it.second }
+        val mx = period.maxBy { it.second }
+        items += StatItem("Mínimo", "${fmtKg(mn.second)} kg", note = fechaDm(LocalDate.parse(mn.first)))
+        items += StatItem("Máximo", "${fmtKg(mx.second)} kg", note = fechaDm(LocalDate.parse(mx.first)))
+    }
+    Stats.bmi(cur, heightCm)?.let {
+        items += StatItem("IMC", String.format(java.util.Locale.ROOT, "%.1f", it), note = Stats.bmiLabel(it),
+            noteColor = if (it in 18.5..24.99) Pal.Green else Pal.Orange)
+    }
+    if (cur != null && target != null) {
+        val left = target - cur
+        val weeks = Stats.weeksToTarget(cur, target, rate)
+        items += StatItem("Hasta el objetivo",
+            if (abs(left) < 0.05) "¡Conseguido!" else "${if (left > 0) "+" else ""}${fmtKg(left)} kg",
+            note = when {
+                abs(left) < 0.05 -> null
+                weeks == null -> "a este ritmo no se llega"
+                else -> "a tu ritmo: ${fechaDm(today.plusWeeks(weeks.toLong()))} (${weeks} sem)"
+            })
+    }
+    items += StatItem("Registros", "${period.size}", note = "${all.size} en total")
+    StatGrid(items)
+}

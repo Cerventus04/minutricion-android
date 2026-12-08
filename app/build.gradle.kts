@@ -15,14 +15,14 @@ val localProps = Properties().apply {
 
 android {
     namespace = "org.ivansola.minutricion"
-    compileSdk = 34
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "org.ivansola.minutricion"
         minSdk = 24
         targetSdk = 34
-        versionCode = 91
-        versionName = "10.11"
+        versionCode = 96
+        versionName = "10.16"
         buildConfigField("String", "GEMINI_API_KEY",
             "\"${localProps.getProperty("gemini.api.key", "")}\"")
         // Clave de respaldo (otro proyecto de Google = otra cuota diaria); opcional.
@@ -72,7 +72,7 @@ android {
 }
 
 dependencies {
-    val composeBom = platform("androidx.compose:compose-bom:2024.09.02")
+    val composeBom = platform("androidx.compose:compose-bom:2025.12.00")
     implementation(composeBom)
 
     implementation("androidx.core:core-ktx:1.13.1")

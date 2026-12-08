@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generado por tools/pack_to_vectordrawable.py a partir de piruleta.svg. No editar a mano. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp" android:height="32dp"
+    android:viewportWidth="32" android:viewportHeight="32">
+    <path android:pathData="M 23.389 14.944 C 23.389 16.427 22.999 17.883 22.258 19.167 C 21.517 20.45 20.45 21.517 19.167 22.258 C 17.883 22.999 16.427 23.389 14.944 23.389 C 13.462 23.389 12.006 22.999 10.722 22.258 C 9.438 21.517 8.372 20.45 7.631 19.167 C 6.89 17.883 6.5 16.427 6.5 14.944 C 6.5 13.462 6.89 12.006 7.631 10.722 C 8.372 9.438 9.438 8.372 10.722 7.631 C 12.006 6.89 13.462 6.5 14.944 6.5 C 16.427 6.5 17.883 6.89 19.167 7.631 C 20.45 8.372 21.517 9.438 22.258 10.722 C 22.999 12.006 23.389 13.462 23.389 14.944 Z"
+        android:strokeColor="#F2F0EC" android:strokeWidth="1.35"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+    <path android:pathData="M 25.5 25.5 L 20.961 20.961"
+        android:strokeColor="#F2F0EC" android:strokeWidth="1.35"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+    <path android:pathData="M 14.944 14.944 C 14.944 15.315 15.042 15.679 15.227 16 C 15.413 16.321 15.679 16.587 16 16.773 C 16.321 16.958 16.685 17.056 17.056 17.056 C 17.426 17.056 17.79 16.958 18.111 16.773 C 18.432 16.587 18.699 16.321 18.884 16 C 19.069 15.679 19.167 15.315 19.167 14.944 C 19.167 14.203 18.972 13.475 18.601 12.833 C 18.231 12.191 17.697 11.658 17.056 11.288 C 16.414 10.917 15.686 10.722 14.944 10.722 C 14.203 10.722 13.475 10.917 12.833 11.288 C 12.191 11.658 11.658 12.191 11.288 12.833 C 10.917 13.475 10.722 14.203 10.722 14.944 C 10.722 16.056 11.015 17.148 11.571 18.111 C 12.126 19.074 12.926 19.874 13.889 20.429 C 14.852 20.985 15.944 21.278 17.056 21.278 C 18.167 21.278 19.26 20.985 20.222 20.429 C 21.185 19.874 21.985 19.074 22.541 18.111 C 23.097 17.148 23.389 16.056 23.389 14.944"
+        android:strokeColor="#C9A227" android:strokeWidth="1.35"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+</vector>

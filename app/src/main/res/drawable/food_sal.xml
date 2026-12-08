@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generado por tools/pack_to_vectordrawable.py a partir de sal.svg. No editar a mano. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp" android:height="32dp"
+    android:viewportWidth="32" android:viewportHeight="32">
+    <path android:pathData="M 16 17.188 L 16 17.199"
+        android:strokeColor="#C9A227" android:strokeWidth="1.35"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+    <path android:pathData="M 13.625 20.75 L 13.625 20.762"
+        android:strokeColor="#C9A227" android:strokeWidth="1.35"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+    <path android:pathData="M 18.375 20.75 L 18.375 20.762"
+        android:strokeColor="#C9A227" android:strokeWidth="1.35"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+    <path android:pathData="M 10.656 11.25 L 21.344 11.25 L 21.01 8.581 C 20.962 8.2 20.823 7.836 20.605 7.521 C 20.386 7.206 20.094 6.948 19.754 6.771 C 19.414 6.593 19.036 6.5 18.653 6.5 L 13.347 6.5 C 12.963 6.5 12.585 6.592 12.245 6.77 C 11.905 6.948 11.613 7.206 11.394 7.521 C 11.176 7.836 11.036 8.2 10.989 8.581 L 10.656 11.25 Z"
+        android:strokeColor="#F2F0EC" android:strokeWidth="1.35"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+    <path android:pathData="M 10.656 11.25 L 8.742 22.734 C 8.685 23.075 8.703 23.423 8.795 23.756 C 8.887 24.088 9.05 24.397 9.272 24.66 C 9.495 24.923 9.773 25.135 10.086 25.28 C 10.399 25.425 10.74 25.5 11.085 25.5 L 20.915 25.5 C 21.26 25.5 21.601 25.425 21.914 25.28 C 22.227 25.135 22.505 24.923 22.728 24.66 C 22.95 24.397 23.113 24.088 23.205 23.756 C 23.297 23.423 23.315 23.075 23.258 22.734 L 21.344 11.25"
+        android:strokeColor="#F2F0EC" android:strokeWidth="1.35"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+</vector>

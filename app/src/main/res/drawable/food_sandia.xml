@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generado por tools/pack_to_vectordrawable.py a partir de sandia.svg. No editar a mano. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp" android:height="32dp"
+    android:viewportWidth="32" android:viewportHeight="32">
+    <path android:pathData="M 25.5 14.131 C 25.5 20.309 20.492 25.318 14.313 25.318 C 12.867 25.32 11.434 25.04 10.094 24.495 C 8.755 23.95 7.534 23.15 6.5 22.138 L 11.359 17.492 C 11.915 17.983 12.586 18.328 13.309 18.495 C 14.033 18.663 14.786 18.647 15.502 18.451 C 16.218 18.254 16.874 17.882 17.411 17.369 C 17.947 16.856 18.348 16.217 18.576 15.511 C 18.804 14.804 18.853 14.052 18.718 13.322 C 18.583 12.592 18.268 11.906 17.802 11.328 L 22.66 6.682 C 23.568 7.698 24.283 8.871 24.768 10.144 C 25.254 11.417 25.502 12.768 25.5 14.131 Z"
+        android:strokeColor="#F2F0EC" android:strokeWidth="1.35"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+    <path android:pathData="M 13.754 21.402 L 13.765 21.402 M 17.11 19.5 L 17.121 19.5 M 19.907 16.368 L 19.918 16.368 M 21.025 20.284 L 21.036 20.284"
+        android:strokeColor="#C9A227" android:strokeWidth="1.35"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+</vector>

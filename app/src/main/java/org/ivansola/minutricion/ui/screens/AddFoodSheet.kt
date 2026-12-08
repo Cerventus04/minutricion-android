@@ -1,5 +1,6 @@
 package org.ivansola.minutricion.ui.screens
 
+import org.ivansola.minutricion.ui.components.ambientBackground
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -146,6 +147,8 @@ fun AddFoodSheet(
     var showManual by remember { mutableStateOf(false) }
     var offResults by remember { mutableStateOf<List<Food>>(emptyList()) }
     var offLoading by remember { mutableStateOf(false) }
+    /** OFF no contestó (503/timeout): hay que decirlo, no fingir que no hay resultados. */
+    var offFailed by remember { mutableStateOf(false) }
     var countryCode by remember { mutableStateOf(country) }
     var countryMenu by remember { mutableStateOf(false) }
     var expanded by remember { mutableStateOf(false) }
@@ -154,9 +157,10 @@ fun AddFoodSheet(
     val listAlpha = remember { androidx.compose.animation.core.Animatable(1f) }
     val expandRecents: () -> Unit = {
         scope.launch {
-            listAlpha.animateTo(0f, androidx.compose.animation.core.tween(150))
+            // sin dejar la lista en blanco: se amplía al momento y las filas nuevas asoman con fundido
             expanded = true
-            listAlpha.animateTo(1f, androidx.compose.animation.core.tween(320))
+            listAlpha.snapTo(0.55f)
+            listAlpha.animateTo(1f, androidx.compose.animation.core.tween(200, easing = androidx.compose.animation.core.CubicBezierEasing(0.23f, 1f, 0.32f, 1f)))
         }
     }
 
@@ -172,12 +176,15 @@ fun AddFoodSheet(
     val libByName = remember(libRefresh) { foodsLive.associateBy { it.name } }
 
     LaunchedEffect(query, tab, countryCode) {
+        offFailed = false
         if (tab != "Base de Datos") { offResults = emptyList(); offLoading = false; return@LaunchedEffect }
         val q = query.trim()
         if (q.length < 3) { offResults = emptyList(); offLoading = false; return@LaunchedEffect }
         offLoading = true
         delay(450)
-        offResults = withContext(Dispatchers.IO) { Off.search(q, countryCode) }.map { it.toFood() }
+        val r = withContext(Dispatchers.IO) { Off.search(q, countryCode) }
+        offFailed = r == null
+        offResults = r.orEmpty().map { it.toFood() }
         offLoading = false
     }
 
@@ -208,18 +215,17 @@ fun AddFoodSheet(
         }
     }
 
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Box(Modifier.fillMaxSize().background(Pal.Bg)) {
+    FullScreenDialog(onDismissRequest = onDismiss) {
+        @Suppress("NAME_SHADOWING") val onDismiss = LocalDialogClose.current
+        Box(Modifier.fillMaxSize().ambientBackground()) {
             Column(Modifier.fillMaxSize()) {
                 // Cabecera
                 Row(
                     Modifier.fillMaxWidth().padding(start = 8.dp, end = 16.dp, top = 10.dp, bottom = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Box(Modifier.size(40.dp).clip(CircleShape).clickable(onClick = onDismiss),
-                        contentAlignment = Alignment.Center) {
-                        Icon(Icons.Rounded.ArrowBackIosNew, null, tint = Pal.Text, modifier = Modifier.size(18.dp))
-                    }
+                    org.ivansola.minutricion.ui.components.GlassCircleButton(Icons.Rounded.ArrowBackIosNew, onDismiss)
+                    Spacer(Modifier.width(10.dp))
                     Text("Añadir a $meal", color = Pal.Text, fontWeight = FontWeight.Bold, fontSize = 17.sp)
                 }
                 // Píldora de búsqueda + país + "..."
@@ -293,10 +299,14 @@ fun AddFoodSheet(
                 Box(Modifier.fillMaxWidth().height(1.dp).background(Pal.Card2))
 
                 // Lista
+                val listBackdrop = org.ivansola.minutricion.ui.components.rememberGlassBackdrop()
                 Box(Modifier.weight(1f).fillMaxWidth()) {
+                    Box(Modifier.fillMaxSize()
+                        .then(org.ivansola.minutricion.ui.components.glassSourceModifier(listBackdrop))) {
                     LazyColumn(
                         Modifier.fillMaxSize()
                             .graphicsLayer { this.alpha = listAlpha.value },
+                        flingBehavior = org.ivansola.minutricion.ui.components.rememberFirmFling(),
                         contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 90.dp),
                     ) {
                         item {
@@ -330,22 +340,29 @@ fun AddFoodSheet(
                         if (items.isEmpty() && !offLoading) {
                             item {
                                 Text(
-                                    if (tab == "Base de Datos") "Sin resultados. Escribe para buscar en línea."
-                                    else "Aún no hay nada aquí.",
+                                    when {
+                                        tab != "Base de Datos" -> "Aún no hay nada aquí."
+                                        // un 503 de OFF se veía igual que "este alimento no existe"
+                                        offFailed -> "Open Food Facts no responde ahora mismo. Inténtalo en unos segundos."
+                                        q.length < 3 -> "Sin resultados. Escribe 3 letras o más para buscar en línea."
+                                        else -> "Sin resultados."
+                                    },
                                     color = Pal.Sub, fontSize = 12.sp,
                                     modifier = Modifier.padding(16.dp),
                                 )
                             }
                         }
                     }
-                    // Selector flotante Buscar / Escanear
-                    Row(
-                        Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp)
-                            .inset(RoundedCornerShape(23.dp), TrackTop, TrackBottom).padding(5.dp),
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    }
+                    // Selector flotante Buscar / Escanear: cristal líquido sobre la lista que pasa debajo
+                    org.ivansola.minutricion.ui.components.LiquidGlass(
+                        listBackdrop, RoundedCornerShape(24.dp),
+                        Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp),
                     ) {
-                        SegPill(Icons.Rounded.Search, "Buscar", true) {}
-                        SegPill(Icons.Rounded.QrCodeScanner, "Escanear", false, onScan)
+                        Row(Modifier.padding(5.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            SegPill(Icons.Rounded.Search, "Buscar", true) {}
+                            SegPill(Icons.Rounded.QrCodeScanner, "Escanear", false, onScan)
+                        }
                     }
                 }
             }

@@ -1,5 +1,10 @@
 package org.ivansola.minutricion.ui.screens
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.clickable
+import org.ivansola.minutricion.ui.components.glass
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -53,39 +58,58 @@ fun EditViewScreen(onClose: () -> Unit, onChanged: () -> Unit) {
         onChanged()
     }
 
-    DetailScreen("Editar Vista", onClose) {
-        Text("Comidas", color = Pal.Text, fontWeight = FontWeight.Bold, fontSize = 15.sp,
-            modifier = Modifier.padding(start = 4.dp))
-        Column(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Pal.Card)
-                .padding(vertical = 6.dp),
-        ) {
-            catalog.forEach { meal ->
+    DetailScreen("Editar vista", onClose) {
+        Text("Elige qué comidas aparecen en tu diario.", color = Pal.Sub, fontSize = 13.sp,
+            modifier = Modifier.padding(start = 4.dp, end = 4.dp, bottom = 2.dp))
+        Text("Comidas · ${meals.size} de ${catalog.size} visibles", color = Pal.Text,
+            fontWeight = FontWeight.Bold, fontSize = 15.sp, modifier = Modifier.padding(start = 4.dp, top = 6.dp))
+        // lista agrupada como los Ajustes de iOS: cada fila entera se toca, el interruptor va al final
+        Column(Modifier.fillMaxWidth().glass(RoundedCornerShape(18.dp))) {
+            catalog.forEachIndexed { i, meal ->
+                val on = meal in meals
+                val locked = on && meals.size <= 1     // siempre ha de quedar al menos una comida
+                if (i > 0) Box(Modifier.padding(start = 56.dp).fillMaxWidth().height(0.6.dp)
+                    .background(Color.White.copy(alpha = 0.07f)))
                 Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
+                    Modifier.fillMaxWidth().clickable(enabled = !locked) { toggle(meal, !on) }
+                        .padding(start = 14.dp, end = 12.dp, top = 10.dp, bottom = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
+                    MealBadge(meal, size = 30.dp)
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(meal, color = if (on) Pal.Text else Pal.Sub,
+                            fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                        Text(
+                            when { locked -> "Siempre queda al menos una"; on -> "Visible en el diario"; else -> "Oculta" },
+                            color = Pal.Sub, fontSize = 12.sp,
+                        )
+                    }
                     Switch(
-                        checked = meal in meals,
+                        checked = on,
+                        enabled = !locked,
                         onCheckedChange = { toggle(meal, it) },
                         colors = SwitchDefaults.colors(
                             checkedThumbColor = Pal.Bg,
                             checkedTrackColor = Pal.Yellow,
+                            checkedBorderColor = Color.Transparent,
                             uncheckedThumbColor = Pal.Sub,
-                            uncheckedTrackColor = Pal.Card2,
-                            uncheckedBorderColor = Pal.Border,
+                            uncheckedTrackColor = Color(0xFF2A2A2E),
+                            uncheckedBorderColor = Color.Transparent,
+                            disabledCheckedTrackColor = Pal.Yellow.copy(alpha = 0.45f),
+                            disabledCheckedThumbColor = Pal.Bg,
                         ),
                     )
-                    Spacer(Modifier.width(10.dp))
-                    MealBadge(meal, size = 28.dp)
-                    Spacer(Modifier.width(10.dp))
-                    Text(meal, color = Pal.Text, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                 }
             }
         }
-        Text(
-            "Al ocultar una comida sus registros no se borran: se muestran de nuevo al reactivarla.",
-            color = Pal.Sub, fontSize = 11.sp, modifier = Modifier.padding(horizontal = 4.dp),
-        )
+        Row(Modifier.padding(horizontal = 6.dp, vertical = 4.dp), verticalAlignment = Alignment.Top) {
+            Text("ⓘ", color = Pal.Sub, fontSize = 13.sp)
+            Spacer(Modifier.width(8.dp))
+            Text(
+                "Ocultar una comida no borra sus registros: vuelven a aparecer al activarla de nuevo.",
+                color = Pal.Sub, fontSize = 12.sp,
+            )
+        }
     }
 }

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generado por tools/pack_to_vectordrawable.py a partir de omega.svg. No editar a mano. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp" android:height="32dp"
+    android:viewportWidth="32" android:viewportHeight="32">
+    <path android:pathData="M 16.29 22.526 C 15.378 23.438 14.34 24.194 13.282 24.715 C 12.224 25.237 11.182 25.507 10.261 25.498 C 9.34 25.49 8.573 25.203 8.036 24.666 C 7.5 24.13 7.213 23.362 7.204 22.441 C 7.195 21.521 7.466 20.479 7.987 19.42 C 8.509 18.362 9.264 17.325 10.176 16.412 C 11.088 15.5 12.126 14.745 13.184 14.224 C 14.242 13.702 15.284 13.432 16.205 13.44 C 17.126 13.449 17.893 13.736 18.43 14.273 C 18.967 14.809 19.254 15.576 19.262 16.497 C 19.271 17.418 19.001 18.46 18.479 19.518 C 17.957 20.577 17.202 21.614 16.29 22.526 Z"
+        android:strokeColor="#F2F0EC" android:strokeWidth="1.35"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+    <path android:pathData="M 11.612 22.388 C 10.099 20.874 10.207 18.713 11.828 16.984"
+        android:strokeColor="#F2F0EC" android:strokeWidth="1.35"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+    <path android:pathData="M 21.88 6.5 C 23.609 8.769 24.798 10.391 24.798 11.688 C 24.798 12.2 24.663 12.703 24.407 13.147 C 24.151 13.59 23.782 13.959 23.339 14.215 C 22.895 14.471 22.392 14.606 21.88 14.606 C 21.367 14.606 20.864 14.471 20.42 14.215 C 19.977 13.959 19.608 13.59 19.352 13.147 C 19.096 12.703 18.961 12.2 18.961 11.688 C 18.961 10.391 20.15 8.769 21.88 6.5 Z"
+        android:strokeColor="#C9A227" android:strokeWidth="1.35"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+</vector>

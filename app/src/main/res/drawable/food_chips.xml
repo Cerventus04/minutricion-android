@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generado por tools/pack_to_vectordrawable.py a partir de chips.svg. No editar a mano. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp" android:height="32dp"
+    android:viewportWidth="32" android:viewportHeight="32">
+    <path android:pathData="M 8.456 6.5 L 10.133 8.177 L 11.809 6.5 L 13.485 8.177 L 15.162 6.5 L 16.838 8.177 L 18.515 6.5 L 20.191 8.177 L 21.867 6.5 L 23.544 8.177 L 23.544 23.823 L 21.867 25.5 L 20.191 23.823 L 18.515 25.5 L 16.838 23.823 L 15.162 25.5 L 13.485 23.823 L 11.809 25.5 L 10.133 23.823 L 8.456 25.5 Z"
+        android:strokeColor="#F2F0EC" android:strokeWidth="1.35"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+    <path android:pathData="M 12.368 16.894 C 13.932 13.541 18.85 12.871 20.415 15.776 C 19.073 19.129 14.044 19.8 12.368 16.894 Z"
+        android:strokeColor="#C9A227" android:strokeWidth="1.35"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+</vector>

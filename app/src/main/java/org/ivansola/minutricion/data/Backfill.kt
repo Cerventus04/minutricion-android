@@ -65,7 +65,8 @@ object Backfill {
         }
         val query = f.name.substringBefore(" (").trim()
         if (query.length < 3) return null
-        val results = Off.search(query, country, pageSize = 10)
+        // aquí un fallo de OFF y un 'no existe' dan lo mismo: no hay nada que rellenar
+        val results = Off.search(query, country, pageSize = 10).orEmpty()
         val target = norm(f.name)
         val targetShort = norm(query)
         // "Gnocchi" a secas casa con los de cualquier marca: solo nombre+marca identifica el producto

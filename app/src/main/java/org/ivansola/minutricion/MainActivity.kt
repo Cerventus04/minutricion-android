@@ -21,8 +21,14 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         Db.init(applicationContext)
+        org.ivansola.minutricion.ui.components.GlassPrefs.enabled = Db.getSetting("glass_fx", "1") != "0"
         org.ivansola.minutricion.data.Backfill.runAsync()
         handleWidgetAction(intent)
+        // Los visores (días, semanas) preparan sus páginas vecinas en los huecos entre fotogramas y
+        // a trozos, en vez de componerlas de golpe al empezar el gesto (Compose 1.10, desactivado
+        // por defecto). Por eso los HorizontalPager del Diario van con beyondViewportPageCount = 0.
+        @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+        androidx.compose.foundation.ComposeFoundationFlags.isCacheWindowForPagerEnabled = true
         setContent {
             MiNutricionTheme {
                 App()

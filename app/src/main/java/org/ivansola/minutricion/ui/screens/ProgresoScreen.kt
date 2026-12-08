@@ -57,6 +57,10 @@ import org.ivansola.minutricion.ui.components.BtnYellowBottom
 import org.ivansola.minutricion.ui.components.BtnDarkTop
 import org.ivansola.minutricion.ui.components.BtnDarkBottom
 import org.ivansola.minutricion.ui.theme.Pal
+import androidx.compose.runtime.LaunchedEffect
+import org.ivansola.minutricion.data.Stats
+import org.ivansola.minutricion.ui.components.MacroSplitBar
+import org.ivansola.minutricion.ui.components.glass
 import java.time.LocalDate
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -88,6 +92,14 @@ data class ProgresoState(
     val targets: Targets?,
     /** Si hoy hay algún alimento registrado (para el score; si no, "Información no disponible"). */
     val scoreHasData: Boolean = false,
+    /** Días de esta semana con kcal dentro del ±10 % del objetivo, y días registrados. */
+    val daysInRange: Int = 0,
+    val daysLogged: Int = 0,
+    /** Media diaria de la semana pasada (0 si no hay datos). */
+    val prevWeekAvg: Int = 0,
+    /** Ritmo de peso en kg/semana (regresión de los últimos 30 días). */
+    val weightRate: Double? = null,
+    val weightChange30: Double? = null,
 )
 
 @Composable
@@ -133,11 +145,19 @@ fun ProgresoScreen(contentPadding: PaddingValues) {
         val wdates = last12.map { it.first }
         val ema = if (series.size >= 2) Logic.ema(series) else emptyList()
 
+        val prevWeek = (1..7).map { totals[monday.minusDays(it.toLong()).toString()]?.kcal ?: 0.0 }
+        val since30 = today.minusDays(30).toString()
+
         ProgresoState(
             score, colHex, label, profile?.goal, curW, startW, targetW, weeks,
             weeklyAvg, weekKcal, today.dayOfWeek.value - 1, lo, hi, maxV,
             series, ema, wdates, macroAvg, targets,
             scoreHasData = todayTot.kcal > 0,
+            daysInRange = if (targets == null) 0 else logged.count { it in lo..hi },
+            daysLogged = logged.size,
+            prevWeekAvg = Stats.avgLogged(prevWeek).roundToInt(),
+            weightRate = Stats.weeklyRate(weights.filter { it.first >= since30 }),
+            weightChange30 = Stats.changeOver(weights, 30, today),
         )
     }
     ProgresoContent(contentPadding, state,
@@ -178,7 +198,7 @@ fun ProgresoContent(
     Column(
         Modifier
             .fillMaxWidth()
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(androidx.compose.foundation.rememberScrollState(), flingBehavior = org.ivansola.minutricion.ui.components.rememberFirmFling())
             .padding(
                 start = 12.dp, end = 12.dp,
                 top = contentPadding.calculateTopPadding() + 10.dp,
@@ -291,6 +311,17 @@ private fun CaloriasCard(state: ProgresoState, onClick: () -> Unit) {
         Text("${miles(state.weeklyAvgKcal)} kcal", color = Pal.Text,
             fontWeight = FontWeight.Bold, fontSize = 20.sp)
         Text("Promedio Semanal", color = Pal.Sub, fontSize = 11.sp)
+        Spacer(Modifier.height(8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (state.targets != null && state.daysLogged > 0) {
+                Chip("${state.daysInRange}/${state.daysLogged} días en objetivo",
+                    if (state.daysInRange * 2 >= state.daysLogged) Pal.Green else Pal.Sub)
+            }
+            if (state.prevWeekAvg > 0 && state.weeklyAvgKcal > 0) {
+                val d = state.weeklyAvgKcal - state.prevWeekAvg
+                Chip("${if (d > 0) "+" else ""}${miles(d)} vs sem. pasada", Pal.Sub)
+            }
+        }
         Spacer(Modifier.height(10.dp))
         WeekBars(state.weekKcal, state.maxKcal, state.todayIndex, state.kcalLo, state.kcalHi,
             Modifier.fillMaxWidth().height(96.dp))
@@ -308,6 +339,11 @@ private fun PesoCard(state: ProgresoState, onClick: () -> Unit) {
         Spacer(Modifier.height(4.dp))
         Text(state.curWeight?.let { "${fmtKg(it)} kg" } ?: "— kg",
             color = Pal.Text, fontWeight = FontWeight.Bold, fontSize = 20.sp)
+        Spacer(Modifier.height(6.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            state.weightRate?.let { Chip("${if (it > 0) "+" else ""}${fmtKg(it)} kg/sem", Pal.Avg) }
+            state.weightChange30?.let { Chip("30 días: ${if (it > 0) "+" else ""}${fmtKg(it)} kg", Pal.Sub) }
+        }
         Spacer(Modifier.height(8.dp))
         if (state.weightSeries.size >= 2) {
             WeightChart(state.weightSeries, state.weightEma, Modifier.fillMaxWidth().height(140.dp),
@@ -332,6 +368,10 @@ private fun MacrosCard(state: ProgresoState) {
         MacroAvgRow("Carbohidratos", state.macroAvg.carbs, state.targets?.carbs ?: 0, Pal.Carbs)
         Spacer(Modifier.height(10.dp))
         MacroAvgRow("Grasas", state.macroAvg.fat, state.targets?.fat ?: 0, Pal.Fat)
+        Stats.macroSplit(state.macroAvg)?.let { (p, c, f) ->
+            Spacer(Modifier.height(12.dp))
+            MacroSplitBar(p, c, f)
+        }
     }
 }
 
@@ -360,4 +400,12 @@ private fun PillButton(text: String, onClick: () -> Unit) {
     ) {
         Text(text, color = Pal.Bg, fontWeight = FontWeight.Bold, fontSize = 14.sp)
     }
+}
+
+/** Etiqueta pequeña de cristal con un dato extra (ritmo, días en objetivo…). */
+@Composable
+private fun Chip(text: String, color: Color) {
+    Text(text, color = color, fontSize = 11.sp, fontWeight = FontWeight.Bold,
+        modifier = Modifier.glass(CircleShape, fill = 0.05f, rim = 0.22f)
+            .padding(horizontal = 9.dp, vertical = 4.dp))
 }

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generado por tools/pack_to_vectordrawable.py a partir de magdalena.svg. No editar a mano. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp" android:height="32dp"
+    android:viewportWidth="32" android:viewportHeight="32">
+    <path android:pathData="M 10.428 16.029 L 12.1 25.501 L 19.9 25.501 L 21.572 16.029"
+        android:strokeColor="#F2F0EC" android:strokeWidth="1.35"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+    <path android:pathData="M 13.994 16.029 L 14.663 25.501 M 18.006 16.029 L 17.337 25.501"
+        android:strokeColor="#F2F0EC" android:strokeWidth="1.35"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+    <path android:pathData="M 8.757 16.029 C 8.422 15.984 8.101 15.863 7.82 15.676 C 7.538 15.488 7.303 15.239 7.132 14.947 C 6.961 14.655 6.859 14.328 6.833 13.991 C 6.807 13.654 6.858 13.315 6.982 13.001 C 7.107 12.686 7.301 12.404 7.551 12.176 C 7.8 11.948 8.098 11.779 8.423 11.683 C 8.498 10.913 8.772 10.176 9.218 9.544 C 9.664 8.912 10.268 8.407 10.968 8.078 C 11.669 7.75 12.443 7.61 13.214 7.672 C 13.577 7.301 14.011 7.007 14.489 6.806 C 14.967 6.605 15.481 6.501 16 6.501 C 16.519 6.501 17.033 6.605 17.511 6.806 C 17.989 7.007 18.423 7.301 18.786 7.672 C 19.557 7.61 20.331 7.75 21.032 8.078 C 21.732 8.407 22.336 8.912 22.782 9.544 C 23.228 10.176 23.502 10.913 23.577 11.683 C 23.902 11.779 24.2 11.948 24.449 12.176 C 24.699 12.404 24.893 12.686 25.018 13.001 C 25.142 13.315 25.193 13.654 25.167 13.991 C 25.141 14.328 25.039 14.655 24.868 14.947 C 24.697 15.239 24.462 15.488 24.18 15.676 C 23.899 15.863 23.578 15.984 23.243 16.029 Z"
+        android:strokeColor="#C9A227" android:strokeWidth="1.35"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+</vector>

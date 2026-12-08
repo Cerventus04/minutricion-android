@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generado por tools/pack_to_vectordrawable.py a partir de tomate.svg. No editar a mano. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp" android:height="32dp"
+    android:viewportWidth="32" android:viewportHeight="32">
+    <path android:pathData="M 16 25.5 C 14.518 25.5 13.061 25.11 11.778 24.369 C 10.494 23.628 9.428 22.562 8.687 21.278 C 7.945 19.994 7.555 18.538 7.555 17.056 C 7.555 13.572 10.194 10.722 13.361 10.722 L 18.639 10.722 C 21.806 10.722 24.445 13.572 24.445 17.056 C 24.445 18.538 24.055 19.994 23.313 21.278 C 22.572 22.562 21.506 23.628 20.222 24.369 C 18.939 25.11 17.482 25.5 16 25.5 Z"
+        android:strokeColor="#F2F0EC" android:strokeWidth="1.35"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+    <path android:pathData="M 11.355 17.583 C 11.411 18.356 11.651 19.104 12.055 19.765 C 12.459 20.426 13.016 20.981 13.678 21.384"
+        android:strokeColor="#F2F0EC" android:strokeWidth="1.35"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+    <path android:pathData="M 16 10.722 L 13.255 8.189 M 16 10.722 L 18.745 8.189 M 16 10.722 L 11.989 11.989 M 16 10.722 L 20.011 11.989 M 16 10.722 L 16 6.5"
+        android:strokeColor="#C9A227" android:strokeWidth="1.35"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+</vector>

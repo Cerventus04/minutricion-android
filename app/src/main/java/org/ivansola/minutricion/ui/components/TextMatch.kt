@@ -15,9 +15,13 @@ package org.ivansola.minutricion.ui.components
 object TextMatch {
     private const val LETTER = "[a-z0-9ñç]"
 
-    /** Minúsculas y sin tildes (la ñ se conserva: "año" y "ano" no son lo mismo). */
+    /**
+     * Minúsculas y sin tildes (la ñ se conserva: "año" y "ano" no son lo mismo). Primero se
+     * COMPONE (NFC): algunos nombres traen la tilde como carácter aparte ("i" + "´"), y así
+     * "Proteína de Huevo" no casaba con "proteina".
+     */
     fun normalize(s: String): String = buildString(s.length) {
-        for (ch in s.lowercase()) append(
+        for (ch in java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFC).lowercase()) append(
             when (ch) {
                 'á', 'à', 'ä', 'â' -> 'a'; 'é', 'è', 'ë', 'ê' -> 'e'; 'í', 'ì', 'ï', 'î' -> 'i'
                 'ó', 'ò', 'ö', 'ô' -> 'o'; 'ú', 'ù', 'ü', 'û' -> 'u'; else -> ch

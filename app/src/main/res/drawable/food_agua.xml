@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generado por tools/pack_to_vectordrawable.py a partir de agua.svg. No editar a mano. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp" android:height="32dp"
+    android:viewportWidth="32" android:viewportHeight="32">
+    <path android:pathData="M 14 9.5 L 18 9.5 L 18 7.5 C 18 7.324 17.954 7.152 17.866 7 C 17.778 6.848 17.652 6.722 17.5 6.634 C 17.348 6.546 17.176 6.5 17 6.5 L 15 6.5 C 14.824 6.5 14.652 6.546 14.5 6.634 C 14.348 6.722 14.222 6.848 14.134 7 C 14.046 7.152 14 7.324 14 7.5 L 14 9.5 Z"
+        android:strokeColor="#F2F0EC" android:strokeWidth="1.35"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+    <path android:pathData="M 18 8 C 18 9.626 18.507 11.212 19.45 12.537 L 19.5 12.607 C 19.985 13.288 20.361 14.041 20.616 14.837 C 20.87 15.634 21 16.465 21 17.301 L 21 23.5 C 21 23.851 20.908 24.196 20.732 24.5 C 20.557 24.804 20.304 25.057 20 25.232 C 19.696 25.408 19.351 25.5 19 25.5 L 13 25.5 C 12.649 25.5 12.304 25.408 12 25.232 C 11.696 25.057 11.443 24.804 11.268 24.5 C 11.092 24.196 11 23.851 11 23.5 L 11 17.3 C 11 15.618 11.524 13.978 12.5 12.607 L 12.55 12.537 C 13.019 11.879 13.383 11.151 13.629 10.382 C 13.875 9.612 14 8.808 14 8"
+        android:strokeColor="#F2F0EC" android:strokeWidth="1.35"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+    <path android:pathData="M 11 19.303 C 11.199 19.217 11.386 19.105 11.555 18.97 C 11.724 18.834 11.873 18.676 12 18.5 C 12.227 18.184 12.528 17.927 12.876 17.753 C 13.225 17.579 13.611 17.492 14 17.5 C 14.389 17.492 14.775 17.579 15.124 17.753 C 15.472 17.927 15.773 18.184 16 18.5 C 16.227 18.816 16.528 19.073 16.876 19.247 C 17.225 19.421 17.611 19.508 18 19.5 C 18.389 19.508 18.775 19.421 19.124 19.247 C 19.472 19.073 19.773 18.816 20 18.5 C 20.126 18.324 20.276 18.165 20.445 18.029 C 20.614 17.893 20.801 17.781 21 17.695"
+        android:strokeColor="#C9A227" android:strokeWidth="1.35"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+</vector>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generado por tools/pack_to_vectordrawable.py a partir de tarta.svg. No editar a mano. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp" android:height="32dp"
+    android:viewportWidth="32" android:viewportHeight="32">
+    <path android:pathData="M 14.944 10.722 C 14.944 11.093 14.847 11.457 14.662 11.778 C 14.476 12.099 14.21 12.365 13.889 12.55 C 13.568 12.736 13.204 12.833 12.833 12.833 C 12.463 12.833 12.099 12.736 11.778 12.55 C 11.457 12.365 11.19 12.099 11.005 11.778 C 10.82 11.457 10.722 11.093 10.722 10.722 C 10.722 10.351 10.82 9.987 11.005 9.666 C 11.19 9.345 11.457 9.079 11.778 8.894 C 12.099 8.708 12.463 8.611 12.833 8.611 C 13.204 8.611 13.568 8.708 13.889 8.894 C 14.21 9.079 14.476 9.345 14.662 9.666 C 14.847 9.987 14.944 10.351 14.944 10.722 Z"
+        android:strokeColor="#C9A227" android:strokeWidth="1.35"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+    <path android:pathData="M 10.933 11.672 L 6.5 14.944 L 6.5 24.445 C 6.5 25.078 6.922 25.5 7.555 25.5 L 24.445 25.5 C 25.078 25.5 25.5 25.078 25.5 24.445 L 25.5 14.944 C 25.5 12.833 22.334 8.611 18.111 6.5 L 14.311 9.244"
+        android:strokeColor="#F2F0EC" android:strokeWidth="1.35"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+    <path android:pathData="M 20.222 17.056 L 6.5 17.056"
+        android:strokeColor="#F2F0EC" android:strokeWidth="1.35"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+    <path android:pathData="M 20.222 21.278 L 6.5 21.278"
+        android:strokeColor="#F2F0EC" android:strokeWidth="1.35"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+</vector>

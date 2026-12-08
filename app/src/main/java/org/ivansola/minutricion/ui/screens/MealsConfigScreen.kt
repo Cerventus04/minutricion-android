@@ -1,5 +1,7 @@
 package org.ivansola.minutricion.ui.screens
 
+import org.ivansola.minutricion.ui.components.ambientBackground
+import org.ivansola.minutricion.ui.components.glass
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -60,18 +62,14 @@ fun MealsConfigScreen(onClose: () -> Unit, onChanged: () -> Unit) {
 
     fun reload() { refresh++; onChanged() }
 
-    Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Column(Modifier.fillMaxSize().background(Pal.Bg)) {
+    FullScreenDialog(onDismissRequest = onClose) {
+        @Suppress("NAME_SHADOWING") val onClose = LocalDialogClose.current
+        Column(Modifier.fillMaxSize().ambientBackground()) {
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(
-                    Modifier.size(32.dp).clip(CircleShape).background(Pal.Card2).clickable(onClick = onClose),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(Icons.Rounded.ArrowBackIosNew, null, tint = Pal.Text, modifier = Modifier.size(15.dp))
-                }
+                org.ivansola.minutricion.ui.components.GlassCircleButton(Icons.Rounded.ArrowBackIosNew, onClose)
                 Spacer(Modifier.width(12.dp))
                 Text("Comidas", color = Pal.Text, fontWeight = FontWeight.Bold, fontSize = 18.sp)
             }
@@ -133,7 +131,7 @@ fun MealsConfigScreen(onClose: () -> Unit, onChanged: () -> Unit) {
 @Composable
 private fun MealRow(meal: String, onRename: () -> Unit, onDelete: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Pal.Card)
+        Modifier.fillMaxWidth().glass(RoundedCornerShape(12.dp))
             .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

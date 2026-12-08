@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generado por tools/pack_to_vectordrawable.py a partir de setas.svg. No editar a mano. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp" android:height="32dp"
+    android:viewportWidth="32" android:viewportHeight="32">
+    <path android:pathData="M 24.445 15.05 C 24.445 10.327 20.664 6.5 16 6.5 C 11.336 6.5 7.555 10.327 7.555 15.05 C 7.555 15.175 7.58 15.298 7.628 15.414 C 7.675 15.529 7.745 15.634 7.833 15.722 C 7.922 15.81 8.026 15.88 8.142 15.928 C 8.257 15.975 8.38 16 8.505 16 L 23.495 16 C 23.662 16 23.825 15.956 23.97 15.873 C 24.114 15.789 24.234 15.669 24.318 15.525 C 24.401 15.381 24.445 15.217 24.445 15.05 Z"
+        android:strokeColor="#F2F0EC" android:strokeWidth="1.35"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+    <path android:pathData="M 13.889 16 L 13.889 23.389 C 13.889 23.76 13.986 24.124 14.172 24.445 C 14.357 24.766 14.623 25.032 14.944 25.218 C 15.265 25.403 15.629 25.5 16 25.5 C 16.371 25.5 16.735 25.403 17.056 25.218 C 17.377 25.032 17.643 24.766 17.828 24.445 C 18.014 24.124 18.111 23.76 18.111 23.389 L 18.111 16"
+        android:strokeColor="#C9A227" android:strokeWidth="1.35"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+</vector>

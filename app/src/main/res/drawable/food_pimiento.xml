@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generado por tools/pack_to_vectordrawable.py a partir de pimiento.svg. No editar a mano. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp" android:height="32dp"
+    android:viewportWidth="32" android:viewportHeight="32">
+    <path android:pathData="M 17.676 15.441 C 17.676 17.911 15.174 19.912 12.088 19.912 C 9.003 19.912 6.5 17.911 6.5 15.441 C 6.5 17.011 6.914 18.553 7.698 19.912 C 8.483 21.271 9.612 22.399 10.971 23.184 C 12.33 23.969 13.872 24.382 15.441 24.382 C 17.011 24.382 18.553 23.969 19.912 23.184 C 21.271 22.399 22.399 21.271 23.184 19.912 C 23.969 18.553 24.382 17.011 24.382 15.441 C 24.382 14.853 24.227 14.274 23.933 13.765 C 23.639 13.255 23.215 12.832 22.706 12.538 C 22.196 12.243 21.618 12.088 21.029 12.088 C 20.441 12.088 19.862 12.243 19.353 12.538 C 18.843 12.832 18.42 13.255 18.126 13.765 C 17.831 14.274 17.676 14.853 17.676 15.441"
+        android:strokeColor="#F2F0EC" android:strokeWidth="1.35"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+    <path android:pathData="M 21.029 12.088 C 21.029 9.853 23.264 7.618 25.5 7.618"
+        android:strokeColor="#C9A227" android:strokeWidth="1.35"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+</vector>

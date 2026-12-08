@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generado por tools/pack_to_vectordrawable.py a partir de conserva.svg. No editar a mano. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp" android:height="32dp"
+    android:viewportWidth="32" android:viewportHeight="32">
+    <path android:pathData="M 6.5 13.206 C 6.5 11.083 10.747 9.294 16 9.294 C 21.253 9.294 25.5 11.083 25.5 13.206 C 25.5 15.329 21.253 17.118 16 17.118 C 10.747 17.118 6.5 15.329 6.5 13.206 Z"
+        android:strokeColor="#F2F0EC" android:strokeWidth="1.35"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+    <path android:pathData="M 6.5 13.206 L 6.5 18.794 C 6.5 20.917 10.747 22.706 16 22.706 C 21.253 22.706 25.5 20.917 25.5 18.794 L 25.5 13.206"
+        android:strokeColor="#F2F0EC" android:strokeWidth="1.35"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+    <path android:pathData="M 17.118 12.424 C 17.118 11.53 18.235 10.859 19.688 10.859 C 21.141 10.859 22.147 11.53 22.147 12.424 C 22.147 13.318 21.029 13.877 19.688 13.877 C 18.347 13.877 17.118 13.318 17.118 12.424 Z"
+        android:strokeColor="#C9A227" android:strokeWidth="1.35"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+</vector>

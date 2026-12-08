@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generado por tools/pack_to_vectordrawable.py a partir de platano.svg. No editar a mano. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp" android:height="32dp"
+    android:viewportWidth="32" android:viewportHeight="32">
+    <path android:pathData="M 8.399 16.95 C 11.724 15.05 15.999 15.05 17.899 18.85 C 18.703 18.44 19.599 18.244 20.501 18.283 C 21.403 18.323 22.279 18.594 23.044 19.073 C 23.809 19.551 24.438 20.22 24.868 21.013 C 25.298 21.806 25.516 22.698 25.499 23.6"
+        android:strokeColor="#C9A227" android:strokeWidth="1.35"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+    <path android:pathData="M 9.492 21.596 C 14.736 20.152 17.709 15.05 16.142 10.196 C 15.572 8.4 15.524 6.5 16.949 6.5 C 20.008 6.5 21.699 11.725 21.699 14.1 C 21.699 20.275 17.709 25.5 11.734 25.5 C 9.454 25.5 6.499 25.5 6.499 23.6 C 6.499 22.175 7.582 22.128 9.492 21.596 Z"
+        android:strokeColor="#F2F0EC" android:strokeWidth="1.35"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+</vector>

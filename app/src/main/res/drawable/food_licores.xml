@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generado por tools/pack_to_vectordrawable.py a partir de licores.svg. No editar a mano. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp" android:height="32dp"
+    android:viewportWidth="32" android:viewportHeight="32">
+    <path android:pathData="M 12 25.5 L 20 25.5"
+        android:strokeColor="#F2F0EC" android:strokeWidth="1.35"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+    <path android:pathData="M 16 14.5 L 16 25.5"
+        android:strokeColor="#F2F0EC" android:strokeWidth="1.35"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+    <path android:pathData="M 23 6.5 L 16 14.5 L 9 6.5 Z"
+        android:strokeColor="#F2F0EC" android:strokeWidth="1.35"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+    <path android:pathData="M 17.3 9.8 C 17.3 10.028 17.24 10.252 17.126 10.45 C 17.012 10.648 16.848 10.812 16.65 10.926 C 16.452 11.04 16.228 11.1 16 11.1 C 15.772 11.1 15.548 11.04 15.35 10.926 C 15.152 10.812 14.988 10.648 14.874 10.45 C 14.76 10.252 14.7 10.028 14.7 9.8 C 14.7 9.572 14.76 9.348 14.874 9.15 C 14.988 8.952 15.152 8.788 15.35 8.674 C 15.548 8.56 15.772 8.5 16 8.5 C 16.228 8.5 16.452 8.56 16.65 8.674 C 16.848 8.788 17.012 8.952 17.126 9.15 C 17.24 9.348 17.3 9.572 17.3 9.8 Z"
+        android:strokeColor="#C9A227" android:strokeWidth="1.35"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+</vector>

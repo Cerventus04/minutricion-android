@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generado por tools/pack_to_vectordrawable.py a partir de polo.svg. No editar a mano. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp" android:height="32dp"
+    android:viewportWidth="32" android:viewportHeight="32">
+    <path android:pathData="M 16 25.5 L 16 20.878"
+        android:strokeColor="#F2F0EC" android:strokeWidth="1.35"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+    <path android:pathData="M 11.892 20.878 L 20.108 20.878 L 20.108 10.608 C 20.108 9.887 19.918 9.179 19.558 8.554 C 19.197 7.93 18.678 7.411 18.054 7.051 C 17.43 6.69 16.721 6.5 16 6.5 C 15.279 6.5 14.57 6.69 13.946 7.051 C 13.322 7.411 12.803 7.93 12.442 8.554 C 12.082 9.179 11.892 9.887 11.892 10.608 L 11.892 20.878 Z"
+        android:strokeColor="#F2F0EC" android:strokeWidth="1.35"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+    <path android:pathData="M 11.892 14.203 L 20.108 10.608"
+        android:strokeColor="#C9A227" android:strokeWidth="1.35"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+    <path android:pathData="M 11.892 18.311 L 20.108 14.716"
+        android:strokeColor="#C9A227" android:strokeWidth="1.35"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+</vector>

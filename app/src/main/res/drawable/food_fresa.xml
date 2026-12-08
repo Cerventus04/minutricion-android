@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generado por tools/pack_to_vectordrawable.py a partir de fresa.svg. No editar a mano. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp" android:height="32dp"
+    android:viewportWidth="32" android:viewportHeight="32">
+    <path android:pathData="M 16 25.5 C 12.097 23.857 8.298 19.749 8.298 15.538 C 8.298 12.868 10.249 11.122 12.611 11.122 C 13.946 11.122 14.973 11.635 16 11.635 C 17.027 11.635 18.054 11.122 19.389 11.122 C 21.751 11.122 23.703 12.868 23.703 15.538 C 23.703 19.749 19.903 23.857 16 25.5 Z"
+        android:strokeColor="#F2F0EC" android:strokeWidth="1.35"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+    <path android:pathData="M 13.124 15.949 L 13.433 16.77 M 16 14.922 L 16.308 15.743 M 18.876 15.949 L 19.184 16.77 M 14.46 19.132 L 14.768 19.954 M 17.541 19.132 L 17.849 19.954 M 16 22.111 L 16.308 22.932"
+        android:strokeColor="#F2F0EC" android:strokeWidth="1.35"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+    <path android:pathData="M 16 11.43 C 15.076 9.684 13.227 8.76 11.07 8.965 C 11.995 10.608 13.741 11.533 16 11.43 Z M 16 11.43 C 16.924 9.684 18.773 8.76 20.93 8.965 C 20.005 10.608 18.259 11.533 16 11.43 Z M 16 11.43 L 16 6.5"
+        android:strokeColor="#C9A227" android:strokeWidth="1.35"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+</vector>

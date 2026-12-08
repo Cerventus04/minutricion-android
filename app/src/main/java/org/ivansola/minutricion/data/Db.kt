@@ -66,6 +66,27 @@ object Db {
         return out.path
     }
 
+    /** El fichero de la base con el diario de escrituras (WAL) ya volcado: listo para copiarlo. */
+    internal fun flushedFile(): File {
+        db.rawQuery("PRAGMA wal_checkpoint(FULL)", null).use { it.moveToFirst() }
+        return File(db.path)
+    }
+
+    /** Lectura directa para exportar a CSV (consulta fija, sin datos del usuario en el SQL). */
+    internal fun <T> query(sql: String, row: (Cursor) -> T): List<T> =
+        db.rawQuery(sql, null).use { c -> buildList { while (c.moveToNext()) add(row(c)) } }
+
+    /** Sustituye la base entera por [src] (ya validada) y la vuelve a abrir con el esquema al día. */
+    @Synchronized
+    internal fun replaceWith(context: Context, src: File) {
+        val target = context.getDatabasePath("nutricion.db")
+        db.close()
+        listOf("-wal", "-shm", "-journal").forEach { File(target.path + it).delete() }
+        src.copyTo(target, overwrite = true)
+        db = SQLiteDatabase.openDatabase(target.path, null, SQLiteDatabase.OPEN_READWRITE)
+        ensureSchema()
+    }
+
     private fun copyAsset(context: Context, name: String, target: File) {
         context.assets.open(name).use { input ->
             target.outputStream().use { output -> input.copyTo(output) }

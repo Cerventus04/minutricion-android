@@ -1,5 +1,7 @@
 package org.ivansola.minutricion.ui.screens
 
+import org.ivansola.minutricion.ui.components.ambientBackground
+import org.ivansola.minutricion.ui.components.glass
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -48,6 +50,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -132,9 +135,10 @@ fun ScoreDetailScreen(onClose: () -> Unit) {
     }
     val shiftState = rememberUpdatedState<(Long) -> Unit> { shift(it) }
 
-    Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    FullScreenDialog(onDismissRequest = onClose) {
+        @Suppress("NAME_SHADOWING") val onClose = LocalDialogClose.current
         Box(
-            Modifier.fillMaxSize().background(Pal.Bg)
+            Modifier.fillMaxSize().ambientBackground()
                 .pointerInput(Unit) {
                     val threshold = 56.dp.toPx(); var total = 0f
                     detectHorizontalDragGestures(
@@ -147,11 +151,13 @@ fun ScoreDetailScreen(onClose: () -> Unit) {
                     )
                 },
         ) {
-            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
+            // la lista pasa por debajo del selector Día/Semana/Mes, que flota abajo en cristal
+            val backdrop = org.ivansola.minutricion.ui.components.rememberGlassBackdrop()
+            Box(Modifier.fillMaxSize().then(org.ivansola.minutricion.ui.components.glassSourceModifier(backdrop))) {
+            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp), flingBehavior = org.ivansola.minutricion.ui.components.rememberFirmFling()) {
                 item {
                     TopBar("Score Nutricional", onClose)
                     Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        PeriodTabs(period) { period = it }
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.Center) {
                             NavArrow(Icons.Rounded.ChevronLeft) { shift(-1) }
@@ -168,8 +174,8 @@ fun ScoreDetailScreen(onClose: () -> Unit) {
                         transitionSpec = {
                             val fwd = targetState.second.isAfter(initialState.second)
                             val d = if (fwd) 1 else -1
-                            (slideInHorizontally(tween(260)) { d * it } + fadeIn(tween(260))) togetherWith
-                                (slideOutHorizontally(tween(260)) { -d * it } + fadeOut(tween(260)))
+                            (slideInHorizontally(tween(240, easing = androidx.compose.animation.core.CubicBezierEasing(0.23f, 1f, 0.32f, 1f))) { d * it / 6 } + fadeIn(tween(200))) togetherWith
+                                (slideOutHorizontally(tween(240, easing = androidx.compose.animation.core.CubicBezierEasing(0.23f, 1f, 0.32f, 1f))) { -d * it / 6 } + fadeOut(tween(140)))
                         },
                         label = "score",
                     ) { (p, r) ->
@@ -181,6 +187,11 @@ fun ScoreDetailScreen(onClose: () -> Unit) {
                     }
                 }
             }
+            }
+            org.ivansola.minutricion.ui.components.LiquidGlass(
+                backdrop, RoundedCornerShape(percent = 50),
+                Modifier.align(Alignment.BottomCenter).padding(bottom = 16.dp),
+            ) { PeriodTabs(period) { period = it } }
         }
     }
 
@@ -259,13 +270,7 @@ private fun TopBar(title: String, onClose: () -> Unit) {
         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(
-            Modifier.size(32.dp).clip(CircleShape).background(Pal.Card2)
-                .clickable(onClick = onClose),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(Icons.Rounded.ArrowBackIosNew, null, tint = Pal.Text, modifier = Modifier.size(15.dp))
-        }
+        org.ivansola.minutricion.ui.components.GlassCircleButton(Icons.Rounded.ArrowBackIosNew, onClose)
         Spacer(Modifier.width(12.dp))
         Text(title, color = Pal.Text, fontWeight = FontWeight.Bold, fontSize = 18.sp)
     }
@@ -279,20 +284,32 @@ private fun NavArrow(icon: ImageVector, onClick: () -> Unit) {
     }
 }
 
+/**
+ * Selector Día/Semana/Mes dentro de la cápsula de cristal: la píldora amarilla se DESLIZA hasta la
+ * opción elegida (muelle sin rebote, como la burbuja de la barra de pestañas), no salta.
+ */
 @Composable
 private fun PeriodTabs(selected: String, onSelect: (String) -> Unit) {
-    Row(Modifier.fillMaxWidth().height(40.dp).clip(RoundedCornerShape(12.dp))
-        .background(Pal.Card2).padding(3.dp)) {
-        listOf("Día", "Semana", "Mes").forEach { opt ->
-            val active = opt == selected
-            Box(
-                Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(10.dp))
-                    .background(if (active) Pal.Yellow else Color.Transparent)
-                    .clickable { onSelect(opt) },
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(opt, color = if (active) Pal.Bg else Pal.Sub,
-                    fontWeight = FontWeight.Bold, fontSize = 13.sp)
+    val opts = listOf("Día", "Semana", "Mes")
+    val idx by androidx.compose.animation.core.animateFloatAsState(
+        opts.indexOf(selected).coerceAtLeast(0).toFloat(),
+        androidx.compose.animation.core.spring(dampingRatio = 1f, stiffness = 600f), label = "period")
+    val w = 92.dp
+    Box(Modifier.padding(4.dp).width(w * 3).height(40.dp)) {
+        Box(Modifier.graphicsLayer { translationX = idx * w.toPx() }
+            .width(w).fillMaxHeight().clip(RoundedCornerShape(percent = 50)).background(Pal.Yellow))
+        Row(Modifier.fillMaxSize()) {
+            opts.forEachIndexed { i, opt ->
+                // el color del texto sigue a la píldora: oscuro cuanto más encima está
+                val on = (1f - kotlin.math.abs(idx - i)).coerceIn(0f, 1f)
+                Box(
+                    Modifier.width(w).fillMaxHeight().clip(RoundedCornerShape(percent = 50))
+                        .clickable { onSelect(opt) },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(opt, color = androidx.compose.ui.graphics.lerp(Pal.Sub, Pal.Bg, on),
+                        fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                }
             }
         }
     }
@@ -309,7 +326,7 @@ private fun StatRowView(r: StatRow, onClick: () -> Unit) {
     val (txt, colHex) = Logic.status(r.kind, r.value, r.goal)
     val col = Color(colHex.toColorInt())
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Pal.Card)
+        Modifier.fillMaxWidth().glass(RoundedCornerShape(14.dp))
             .clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 8.dp)
             .height(46.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -348,7 +365,7 @@ private fun CollapsibleSection(
     val subTxt = if (reds > 0) "Muy bajo en $reds nutrientes" else "En objetivo"
     val subCol = if (reds > 0) Pal.Red else Pal.Green
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Pal.Card),
+        Modifier.fillMaxWidth().glass(RoundedCornerShape(14.dp)),
     ) {
         Row(
             Modifier.fillMaxWidth().clickable(onClick = onToggle)

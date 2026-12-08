@@ -56,16 +56,52 @@ object Off {
         return parse(product)
     }
 
-    /** Busca productos por nombre. `country` = subdominio de OFF (es, us, world, …). */
-    fun search(query: String, country: String = "world", pageSize: Int = 25): List<OffProduct> {
+    /**
+     * Busca productos por nombre. Devuelve **null si OFF no contestó** (sin red, timeout o su
+     * límite de peticiones), que NO es lo mismo que una lista vacía: con un 503 la pantalla decía
+     * "Sin resultados" y parecía que el alimento no existía. Igual que el centinela de off.py.
+     *
+     * Pregunta primero al buscador NUEVO (Search-a-licious, sobre Elasticsearch). El clásico
+     * `cgi/search.pl` es el viejo monolito Perl contra MongoDB: OFF lo estrangula con 503 a los
+     * anónimos y falla ~2 de cada 3 veces. Solo se recurre a él si el nuevo falla o no encuentra
+     * nada, así que de paso se gana su mejor recall y su tolerancia a erratas.
+     */
+    fun search(query: String, country: String = "world", pageSize: Int = 25): List<OffProduct>? {
+        val nuevo = searchSalicious(query, pageSize)
+        if (!nuevo.isNullOrEmpty()) return nuevo
+        // si el clásico tampoco contesta, vale lo que dijera el nuevo (vacío o "no comprobable")
+        return searchLegacy(query, country, pageSize) ?: nuevo
+    }
+
+    /** Buscador nuevo de OFF (Search-a-licious). null = no contestó. */
+    private fun searchSalicious(query: String, pageSize: Int): List<OffProduct>? {
+        val q = URLEncoder.encode(query, "UTF-8")
+        val url = "https://search.openfoodfacts.org/search?q=$q" +
+            "&page_size=$pageSize&langs=es&fields=$FIELDS"
+        val json = get(url) ?: return null
+        val arr = json.optJSONArray("hits") ?: return null
+        return (0 until arr.length()).mapNotNull { arr.optJSONObject(it)?.let(::parseHit) }
+            .filter { it.name != "(sin nombre)" }
+    }
+
+    /** Buscador clásico (`cgi/search.pl`). `country` = subdominio (es, us, world…). null = no contestó. */
+    private fun searchLegacy(query: String, country: String, pageSize: Int): List<OffProduct>? {
         val q = URLEncoder.encode(query, "UTF-8")
         val sub = country.ifBlank { "world" }
         val url = "https://$sub.openfoodfacts.org/cgi/search.pl?search_terms=$q" +
             "&search_simple=1&action=process&json=1&page_size=$pageSize&fields=$FIELDS"
-        val json = get(url) ?: return emptyList()
-        val arr = json.optJSONArray("products") ?: return emptyList()
+        val json = get(url) ?: return null
+        val arr = json.optJSONArray("products") ?: return null
         return (0 until arr.length()).mapNotNull { arr.optJSONObject(it)?.let(::parse) }
             .filter { it.name != "(sin nombre)" }
+    }
+
+    /** Un `hit` del buscador nuevo trae `brands` como LISTA donde el clásico manda texto. */
+    private fun parseHit(h: JSONObject): OffProduct {
+        h.optJSONArray("brands")?.let { b ->
+            h.put("brands", (0 until b.length()).joinToString(",") { b.optString(it) })
+        }
+        return parse(h)
     }
 
     private fun get(url: String): JSONObject? = try {

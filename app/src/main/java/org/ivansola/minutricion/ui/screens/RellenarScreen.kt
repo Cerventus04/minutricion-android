@@ -56,7 +56,8 @@ import java.util.concurrent.atomic.AtomicReference
  */
 @Composable
 fun RellenarScreen(onText: (String) -> Unit, onClose: () -> Unit) {
-    Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    FullScreenDialog(onDismissRequest = onClose) {
+        @Suppress("NAME_SHADOWING") val onClose = LocalDialogClose.current
         val context = LocalContext.current
         var granted by remember {
             mutableStateOf(ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA)

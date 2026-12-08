@@ -66,7 +66,8 @@ import java.util.concurrent.atomic.AtomicBoolean
  */
 @Composable
 fun ScanScreen(onResult: (String) -> Unit, onClose: () -> Unit) {
-    Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    FullScreenDialog(onDismissRequest = onClose, useWindow = true) {
+        @Suppress("NAME_SHADOWING") val onClose = LocalDialogClose.current
         val context = LocalContext.current
         var granted by remember {
             mutableStateOf(
@@ -108,13 +109,7 @@ fun ScanScreen(onResult: (String) -> Unit, onClose: () -> Unit) {
                 Text("Escanea el código de barras", color = Pal.Text,
                     fontWeight = FontWeight.Bold, fontSize = 16.sp)
                 Spacer(Modifier.weight(1f))
-                Box(
-                    Modifier.size(36.dp).clip(RoundedCornerShapeCircle())
-                        .background(Color(0x55000000)).clickable(onClick = onClose),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(Icons.Rounded.Close, null, tint = Pal.Text, modifier = Modifier.size(22.dp))
-                }
+                org.ivansola.minutricion.ui.components.GlassCircleButton(Icons.Rounded.Close, onClose, iconSize = 21.dp)
             }
 
             // Introducir código a mano (respaldo si la cámara no lee)

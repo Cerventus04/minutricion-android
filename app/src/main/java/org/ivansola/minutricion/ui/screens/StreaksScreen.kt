@@ -1,5 +1,6 @@
 package org.ivansola.minutricion.ui.screens
 
+import org.ivansola.minutricion.ui.components.glass
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -68,7 +69,7 @@ fun StreaksScreen(onClose: () -> Unit, onPickDay: (LocalDate) -> Unit = {}) {
 @Composable
 private fun Flame(color: Color, title: String, cur: Int, best: Int, modifier: Modifier) {
     Column(
-        modifier.clip(RoundedCornerShape(16.dp)).background(Pal.Card).padding(vertical = 14.dp),
+        modifier.glass(RoundedCornerShape(16.dp)).padding(vertical = 14.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
@@ -105,7 +106,7 @@ private fun MonthCalendar(month: LocalDate, today: LocalDate, goalKcal: Int?, me
     val weeks = ((last.toEpochDay() - gridStart.toEpochDay()) / 7 + 1).toInt()
 
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Pal.Card)
+        Modifier.fillMaxWidth().glass(RoundedCornerShape(16.dp))
             .padding(horizontal = 8.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {

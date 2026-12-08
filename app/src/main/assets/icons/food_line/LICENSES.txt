@@ -3,10 +3,14 @@ tools/lucide_to_pack.py (las fuentes originales están en tools/iconos_fuente/).
 
 Lucide (ISC): res, pollo, cerdo, caza, mariscos, panaderia, frutos_secos, legumbres, semillas,
   carne_vegetal, fiambres, instantanea, leche, preparados, verduras, bebidas_lata, galletas,
-  cerveza, pizza
-Tabler Icons (MIT): quesos
+  cerveza, pizza, platano, citricos, cereza, uvas, zanahoria, lechuga, donut, tarta, piruleta,
+  helado_tarrina, licores (con la aceituna añadida)
+Tabler Icons (MIT): quesos, setas, pimiento, aguacate, baguette, polo, agua, cava, batido,
+  sal, sandia (con pepitas añadidas), pan_molde (con miga añadida)
 Dibujos propios: pavo, pasta, tuberculos, barrita, tortitas, proteina, infantil, zumo, te,
-  aceitunas, embutidos, postres
+  aceitunas, embutidos, postres, fresa, arroz, arandanos, pina, tomate, ajo, maiz, magdalena,
+  tortitas_americanas, gominolas, miel, mantequilla, conserva, pulpo, mejillon, bacon, isotonica,
+  omega, chips
 El resto de iconos del pack son propios.
 
 ============================== Lucide ==============================

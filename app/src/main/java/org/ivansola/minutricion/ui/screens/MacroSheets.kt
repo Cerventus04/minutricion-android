@@ -368,13 +368,7 @@ private fun GreenSwitch(checked: Boolean, onChange: (Boolean) -> Unit) {
 private fun SheetHeader(title: String, onClose: () -> Unit) {
     Box(Modifier.fillMaxWidth().padding(top = 6.dp), contentAlignment = Alignment.Center) {
         Text(title, color = Pal.Text, fontWeight = FontWeight.Bold, fontSize = 17.sp)
-        Box(
-            Modifier.align(Alignment.CenterEnd).size(32.dp).clip(CircleShape)
-                .clickable(onClick = onClose),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(Icons.Rounded.Close, null, tint = Pal.Text, modifier = Modifier.size(22.dp))
-        }
+        org.ivansola.minutricion.ui.components.GlassCircleButton(Icons.Rounded.Close, onClose, Modifier.align(Alignment.CenterEnd), size = 36.dp, iconSize = 20.dp)
     }
 }
 

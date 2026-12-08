@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
@@ -71,6 +72,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -103,6 +105,10 @@ import org.ivansola.minutricion.ui.components.raised
 import org.ivansola.minutricion.ui.components.BtnDarkTop
 import org.ivansola.minutricion.ui.components.BtnDarkBottom
 import org.ivansola.minutricion.ui.components.raisedDark
+import org.ivansola.minutricion.ui.components.GlassBackdrop
+import org.ivansola.minutricion.ui.components.LiquidGlass
+import org.ivansola.minutricion.ui.components.glassSource
+import org.ivansola.minutricion.ui.components.rememberGlassBackdrop
 import org.ivansola.minutricion.ui.theme.Pal
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -173,6 +179,33 @@ data class DiarioActions(
     val onAdjustPortions: (String) -> Unit = {},
 )
 
+/** Última versión de las acciones del Diario, para [proxy]. */
+private class ActionsRef(var current: DiarioActions) {
+    fun proxy() = DiarioActions(
+        onPickDay = { current.onPickDay(it) },
+        onOpenPicker = { current.onOpenPicker() },
+        onAddFood = { current.onAddFood(it) },
+        onToggle = { current.onToggle(it) },
+        onEntryClick = { current.onEntryClick(it) },
+        catOf = current.catOf,
+        onOpenStreaks = { current.onOpenStreaks() },
+        onOpenScore = { current.onOpenScore() },
+        onOpenEditView = { current.onOpenEditView() },
+        onToggleConsumed = { current.onToggleConsumed() },
+        onConfigCalories = { current.onConfigCalories() },
+        onConfigMacros = { current.onConfigMacros() },
+        onCopyDay = { current.onCopyDay() },
+        onPasteDay = { current.onPasteDay() },
+        onGoToday = { current.onGoToday() },
+        onClearDay = { current.onClearDay() },
+        onClearMeal = { current.onClearMeal(it) },
+        onCopyMeal = { current.onCopyMeal(it) },
+        onPasteMeal = { current.onPasteMeal(it) },
+        onRepeatMeal = { current.onRepeatMeal(it) },
+        onAdjustPortions = { current.onAdjustPortions(it) },
+    )
+}
+
 /**
  * Alimentos de la biblioteca que podrían ser el que se acaba de escanear, para que el usuario elija
  * (o diga que no es ninguno). `scanned` es lo que devolvió Open Food Facts para ese código, o null
@@ -185,9 +218,11 @@ private data class PickFoods(
 /** Pantalla con estado: lee de la BD y delega la UI en DiarioContent. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DiarioScreen(contentPadding: PaddingValues) {
+fun DiarioScreen(contentPadding: PaddingValues, visits: Int = 0) {
     val today = remember { LocalDate.now() }
     var refresh by remember { mutableIntStateOf(0) }
+    // La pantalla sigue viva al ir a otras pestañas (App): al volver se relee la BD.
+    LaunchedEffect(visits) { if (visits > 1) refresh++ }
     var addMeal by remember { mutableStateOf<String?>(null) }
     var showPicker by remember { mutableStateOf(false) }
     var detailEntry by remember { mutableStateOf<Entry?>(null) }
@@ -275,7 +310,7 @@ fun DiarioScreen(contentPadding: PaddingValues) {
 
     val streaksData = remember(refresh) { Logic.streaks() }
 
-    val actions = DiarioActions(
+    val actionsNow = DiarioActions(
         onPickDay = { goToDay(it) },
         onOpenPicker = { showPicker = true },
         onAddFood = { addMeal = it },
@@ -309,6 +344,13 @@ fun DiarioScreen(contentPadding: PaddingValues) {
         onRepeatMeal = { m -> pasteInto(m) },
         onAdjustPortions = { m -> adjustMeal = m },
     )
+    // Las lambdas de arriba se recrean en cada recomposición (capturan el día, sus registros…), y un
+    // DiarioActions nuevo obligaba a recomponer las tres páginas del visor y todas sus filas cada vez
+    // que cambiaba el día visible, en mitad del gesto. Se pasa un objeto FIJO que reenvía a las
+    // últimas; solo se renueva con la biblioteca (catOf decide el icono de cada fila al componerla).
+    val actionsRef = remember { ActionsRef(actionsNow) }
+    actionsRef.current = actionsNow
+    val actions = remember(foodCats) { actionsRef.proxy() }
 
     // Cabecera: la fila "Hoy" se COLAPSA al hacer scroll (como Fitia) y la tira de semana se fija
     // arriba. `headerCollapse` (0..1) lo aporta la página visible del pager de días.
@@ -316,41 +358,105 @@ fun DiarioScreen(contentPadding: PaddingValues) {
         streak = streaksData.regCur, streakHot = streaksData.perfCur > 0,
         consumedMode = consumedMode, hasClipboard = clipboard != null)
     var headerCollapse by remember { mutableStateOf(0f) }
+    var compact by remember { mutableStateOf(0f) }        // cuánto asoma la fila compacta (0..1)
+    var listMoved by remember { mutableStateOf(false) }   // la lista del día ya no está arriba
+    val daySummary = remember(selected, refresh) { Logic.daySummary(selected.toString(), meals) }
+    val compactState = DiarioState(selected, today, meals, emptyList(), targets, daySummary)
     Box(Modifier.fillMaxSize()) {
-    Column(Modifier.fillMaxSize().padding(top = contentPadding.calculateTopPadding())) {
-        // Fila "Hoy 🔥": encoge su altura y se desvanece con el scroll; al llegar a 0 la tira de
-        // semana queda pegada arriba del todo (comportamiento de Fitia).
-        Box(
-            Modifier.fillMaxWidth()
-                .height(androidx.compose.ui.unit.lerp(DAY_HEADER_H, 0.dp, headerCollapse))
-                .graphicsLayer { alpha = 1f - headerCollapse; clip = true },
-        ) {
-            DayHeader(headerState, actions)
-        }
-        HorizontalPager(
-            state = weekPager,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
-            beyondViewportPageCount = 1,
-        ) { wpage ->
-            val monday = mondayForWeekPage(wpage)
-            val marks = rememberWeekMarks(monday, meals, targets, refresh)
-            WeekStrip(selected, today, marks, { goToDay(it) }, weekMonday = monday,
-                collapse = headerCollapse)
-        }
-        Spacer(Modifier.height(4.dp))
-        HorizontalPager(
-            state = dayPager,
-            modifier = Modifier.weight(1f).fillMaxWidth(),
-            beyondViewportPageCount = 1,
-        ) { page ->
-            DayPage(dateFor(page), today, meals, targets, refresh,
-                consumedMode, clipboard != null, actions, contentPadding,
-                isCurrent = page == dayPager.currentPage,
-                onCollapse = { headerCollapse = it })
+    val stripBackdrop = rememberGlassBackdrop()
+    Box(Modifier.fillMaxSize().padding(top = contentPadding.calculateTopPadding())) {
+        // La lista de días pasa POR DEBAJO de la tira de semana (con un margen arriba igual a la
+        // tira), y la tira flota encima con fondo de cristal líquido que aparece al desplazar.
+        val density = androidx.compose.ui.platform.LocalDensity.current
+        var stripH by remember { mutableIntStateOf(0) }
+        // La cabecera («Hoy» + tira) FLOTA encima de la lista y la lista no se mueve cuando ella
+        // encoge: antes iba encima en la columna y, al encogerse con el primer desplazamiento, el
+        // contenido subía más que el dedo (resbalaba; en un día vacío casi todo el recorrido es ese
+        // tramo). El hueco de arriba es fijo: fila «Hoy» + tira con sus números a tamaño completo.
+        var stripHMax by remember { mutableIntStateOf(0) }
+        val topInset = DAY_HEADER_H + with(density) { stripHMax.toDp() }
+        run {
+            Box(Modifier.fillMaxSize().glassSource(stripBackdrop)) {
+                HorizontalPager(
+                    state = dayPager,
+                    modifier = Modifier.fillMaxSize(),
+                    beyondViewportPageCount = 0,
+                ) { page ->
+                    DayPage(dateFor(page), today, meals, targets, refresh,
+                        consumedMode, clipboard != null, actions, contentPadding,
+                        isCurrent = page == dayPager.currentPage,
+                        onCollapse = { headerCollapse = it }, topInset = topInset,
+                        onCompact = { compact = it }, onScrolled = { listMoved = it })
+                }
+            }
+            // UNA sola pieza de cristal: la tira de semana y, debajo, la fila compacta de kcal y
+            // macros, que crece hacia abajo al desplazar. La lente refracta SOLO el canto de abajo
+            // (arriba y a los lados la caja de la lente sigue fuera de la pantalla): así no hay
+            // bordes de cápsula ni línea entre las dos zonas. Aparece en cuanto la lista se mueve.
+            val glassAlpha by androidx.compose.animation.core.animateFloatAsState(
+                if (listMoved) 1f else 0f, androidx.compose.animation.core.tween(140), label = "stripGlass")
+            val corner = 18.dp * compact
+            run {
+            Box(Modifier.fillMaxWidth()) {
+                LiquidGlass(
+                    stripBackdrop, RoundedCornerShape(bottomStart = corner, bottomEnd = corner),
+                    Modifier.matchParentSize().graphicsLayer { alpha = glassAlpha }.drawWithContent {
+                        drawContent()
+                        // canto fino de color uniforme, solo abajo (arriba sigue la pantalla)
+                        val r = corner.toPx(); val sw = 0.8.dp.toPx(); val i = sw / 2f
+                        val w = size.width; val h = size.height
+                        val p = Path().apply {
+                            if (r < 1f) { moveTo(0f, h - i); lineTo(w, h - i) } else {
+                                val d = 2f * (r - i)
+                                moveTo(i, h - r)
+                                arcTo(androidx.compose.ui.geometry.Rect(i, h - i - d, i + d, h - i), 180f, -90f, false)
+                                lineTo(w - r, h - i)
+                                arcTo(androidx.compose.ui.geometry.Rect(w - i - d, h - i - d, w - i, h - i), 90f, -90f, false)
+                            }
+                        }
+                        drawPath(p, org.ivansola.minutricion.ui.components.glassEdge(0.5f), style = Stroke(sw))
+                    },
+                    blur = 14.dp, refraction = 22.dp, tint = Color(0x8C050506), drawRim = false,
+                    cornerRadius = corner, bottomEdgeOnly = true,
+                ) {}
+                Column(Modifier.fillMaxWidth()) {
+                    // Fila "Hoy 🔥": encoge su altura y se desvanece con el scroll; al llegar a 0 la tira de
+                    // semana queda pegada arriba del todo (comportamiento de Fitia).
+                    Box(
+                        Modifier.fillMaxWidth()
+                            .height(androidx.compose.ui.unit.lerp(DAY_HEADER_H, 0.dp, headerCollapse))
+                            .graphicsLayer { alpha = 1f - headerCollapse; clip = true },
+                    ) {
+                        DayHeader(headerState, actions)
+                    }
+                    HorizontalPager(
+                        state = weekPager,
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp)
+                            .onSizeChanged { stripH = it.height; if (it.height > stripHMax) stripHMax = it.height },
+                        beyondViewportPageCount = 1,
+                    ) { wpage ->
+                        val monday = mondayForWeekPage(wpage)
+                        val marks = rememberWeekMarks(monday, meals, targets, refresh)
+                        WeekStrip(selected, today, marks, { goToDay(it) }, weekMonday = monday,
+                            collapse = headerCollapse)
+                    }
+                    if (compact > 0.01f) {
+                        // la fila asoma desde debajo de la tira: se recorta a su altura × progreso
+                        Box(
+                            Modifier.fillMaxWidth().clipToBounds().layout { m, c ->
+                                val pl = m.measure(c)
+                                val h = (pl.height * compact).roundToInt()
+                                layout(pl.width, h) { pl.place(0, h - pl.height) }
+                            },
+                        ) { CompactHeader(compactState) }
+                    }
+                }
+            }
+            }
         }
     }
         toastMsg?.let { msg ->
-            ToastBar(msg, toastKey, contentPadding.calculateBottomPadding()) { toastMsg = null }
+            ToastBar(msg, toastKey, contentPadding.calculateBottomPadding(), stripBackdrop) { toastMsg = null }
         }
     }
 
@@ -646,32 +752,46 @@ private val DAY_HEADER_H = 54.dp
 
 /** Mensaje flotante (toast) con una barra inferior que DISMINUYE mostrando el tiempo restante. */
 @Composable
-private fun ToastBar(msg: String, key: Int, bottomInset: Dp, onDone: () -> Unit) {
+private fun ToastBar(msg: String, key: Int, bottomInset: Dp,
+                     backdrop: org.ivansola.minutricion.ui.components.GlassBackdrop, onDone: () -> Unit) {
     val progress = remember { androidx.compose.animation.core.Animatable(1f) }
+    // aparece y se va: sube 10dp con fundido (ease-out fuerte, 220 ms) y al acabar se desvanece
+    val shown = remember { androidx.compose.animation.core.Animatable(0f) }
+    val easeOut = androidx.compose.animation.core.CubicBezierEasing(0.23f, 1f, 0.32f, 1f)
     // Duración proporcional a la longitud del texto: mensajes largos se muestran más tiempo.
     val durationMs = (1400 + msg.length * 55).coerceIn(1800, 4500)
     androidx.compose.runtime.LaunchedEffect(key) {
         progress.snapTo(1f)
+        launch { shown.animateTo(1f, tween(220, easing = easeOut)) }
         progress.animateTo(0f, tween(durationMs, easing = androidx.compose.animation.core.LinearEasing))
+        shown.animateTo(0f, tween(160, easing = easeOut))
         onDone()
     }
     Box(
         Modifier.fillMaxSize().padding(bottom = bottomInset + 18.dp, start = 24.dp, end = 24.dp),
         contentAlignment = Alignment.BottomCenter,
     ) {
-        // Píldora oscura tipo cápsula (Fitia): mide SOLO lo que ocupa el texto (wrap-content).
-        // La barra inferior ocupa TODO el ancho de la cápsula y se encoge; no la agranda.
-        val pill = RoundedCornerShape(percent = 50)
-        Column(
-            Modifier.width(IntrinsicSize.Max)
-                .clip(pill).background(Color(0xFF2A2A2E)).border(0.7.dp, Pal.Border, pill)
-                .padding(start = 22.dp, end = 22.dp, top = 11.dp, bottom = 10.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
+        // Cápsula de cristal (flota sobre la lista, como la barra de pestañas): mide SOLO lo que
+        // ocupa el texto. La barra inferior ocupa TODO el ancho de la cápsula y se encoge.
+        org.ivansola.minutricion.ui.components.LiquidGlass(
+            backdrop, RoundedCornerShape(percent = 50),
+            Modifier.width(IntrinsicSize.Max).graphicsLayer {
+                alpha = shown.value
+                translationY = (1f - shown.value) * 10.dp.toPx()
+                val sc = 0.96f + 0.04f * shown.value
+                scaleX = sc; scaleY = sc
+            },
+            blur = 16.dp, refraction = 0.dp, tint = Color(0xB3050506),
         ) {
-            Text(msg, color = Pal.Text, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 1)
-            Spacer(Modifier.height(6.dp))
-            Box(Modifier.fillMaxWidth(progress.value).height(3.dp)
-                .clip(CircleShape).background(Color.White))
+            Column(
+                Modifier.padding(start = 22.dp, end = 22.dp, top = 11.dp, bottom = 10.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(msg, color = Pal.Text, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 1)
+                Spacer(Modifier.height(6.dp))
+                Box(Modifier.fillMaxWidth(progress.value).height(3.dp)
+                    .clip(CircleShape).background(Color.White))
+            }
         }
     }
 }
@@ -680,8 +800,8 @@ private fun ToastBar(msg: String, key: Int, bottomInset: Dp, onDone: () -> Unit)
 private fun daySlide(): AnimatedContentTransitionScope<DiarioState>.() -> ContentTransform = {
     val fwd = targetState.selected.isAfter(initialState.selected)
     val d = if (fwd) 1 else -1
-    (slideInHorizontally(tween(260)) { d * it } + fadeIn(tween(260))) togetherWith
-        (slideOutHorizontally(tween(260)) { -d * it } + fadeOut(tween(260)))
+    (slideInHorizontally(tween(240, easing = androidx.compose.animation.core.CubicBezierEasing(0.23f, 1f, 0.32f, 1f))) { d * it / 6 } + fadeIn(tween(200))) togetherWith
+        (slideOutHorizontally(tween(240, easing = androidx.compose.animation.core.CubicBezierEasing(0.23f, 1f, 0.32f, 1f))) { -d * it / 6 } + fadeOut(tween(140)))
 }
 
 /** Parte puramente visual del Diario (renderizable con datos de ejemplo). */
@@ -768,7 +888,8 @@ private fun rememberWeekMarks(monday: LocalDate, meals: List<String>, targets: T
 private fun DayPage(
     date: LocalDate, today: LocalDate, meals: List<String>, targets: Targets?, refresh: Int,
     consumedMode: Boolean, hasClipboard: Boolean, actions: DiarioActions, contentPadding: PaddingValues,
-    isCurrent: Boolean = true, onCollapse: (Float) -> Unit = {},
+    isCurrent: Boolean = true, onCollapse: (Float) -> Unit = {}, topInset: Dp = 0.dp,
+    onCompact: (Float) -> Unit = {}, onScrolled: (Boolean) -> Unit = {},
 ) {
     val entries = remember(date, refresh) { Db.entriesForDay(date.toString()) }
     val summary = remember(date, refresh) { Logic.daySummary(date.toString(), meals) }
@@ -776,13 +897,14 @@ private fun DayPage(
     val state = DiarioState(date, today, meals, entries, targets, summary,
         weekMarks = emptyMap(), consumedMode = consumedMode, hasClipboard = hasClipboard,
         nutrients = nutrients)
-    DayScroll(state, actions, contentPadding, isCurrent, onCollapse)
+    DayScroll(state, actions, contentPadding, isCurrent, onCollapse, topInset, onCompact, onScrolled)
 }
 
 @Composable
 private fun DayScroll(
     state: DiarioState, actions: DiarioActions, contentPadding: PaddingValues,
-    isCurrent: Boolean = true, onCollapse: (Float) -> Unit = {},
+    isCurrent: Boolean = true, onCollapse: (Float) -> Unit = {}, topInset: Dp = 0.dp,
+    onCompact: (Float) -> Unit = {}, onScrolled: (Boolean) -> Unit = {},
 ) {
     val byMeal = remember(state.entries) { state.entries.groupBy { it.meal } }
     val listState = rememberLazyListState()
@@ -810,31 +932,27 @@ private fun DayScroll(
         }
     }
     if (isCurrent) LaunchedEffect(collapseProgress) { onCollapse(collapseProgress) }
-    // clipToBounds: la barra compacta entra deslizándose desde arriba (translationY negativo); sin
-    // recorte se dibujaría sobre la tira de semana y tapaba los números de los días.
-    Box(Modifier.fillMaxSize().clipToBounds()) {
-        LazyColumn(
-            state = listState,
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 4.dp,
-                bottom = contentPadding.calculateBottomPadding() + 90.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            item { SummaryPager(state, actions) }
-            items(state.meals, key = { it }, contentType = { "meal" }) { meal ->
-                MealCard(meal, byMeal[meal].orEmpty(), state.hasClipboard, actions)
-            }
-            item { EditButton(actions.onOpenEditView) }
+    // La cabecera compacta ya NO se dibuja aquí: va dentro de la MISMA pieza de cristal que la tira
+    // de semana (DiarioScreen), para que no se vean dos zonas con una línea entre ellas. Aquí solo
+    // se informa de cuánto ha de asomar y de si la lista se ha movido (el cristal aparece entonces).
+    if (isCurrent) LaunchedEffect(compactProgress) { onCompact(compactProgress) }
+    val scrolledAny by remember {
+        derivedStateOf { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 0 }
+    }
+    if (isCurrent) LaunchedEffect(scrolledAny) { onScrolled(scrolledAny) }
+    LazyColumn(
+                    flingBehavior = org.ivansola.minutricion.ui.components.rememberFirmFling(),
+        state = listState,
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = topInset + 8.dp,
+            bottom = contentPadding.calculateBottomPadding() + 12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        item { SummaryPager(state, actions) }
+        items(state.meals, key = { it }, contentType = { "meal" }) { meal ->
+            MealCard(meal, byMeal[meal].orEmpty(), state.hasClipboard, actions)
         }
-        if (compactProgress > 0.01f) {
-            var chHeight by remember { mutableIntStateOf(0) }
-            CompactHeader(
-                state,
-                Modifier.align(Alignment.TopCenter)
-                    .onSizeChanged { chHeight = it.height }
-                    .graphicsLayer { translationY = -chHeight * (1f - compactProgress) },
-            )
-        }
+        item { EditButton(actions.onOpenEditView) }
     }
 }
 
@@ -868,41 +986,14 @@ private fun DayHeader(state: DiarioState, actions: DiarioActions) {
     }
 }
 
-/** Cabecera compacta (Fitia): kcal + 3 macros; solo borde INFERIOR con esquinas curvas (como Kivy). */
+/** Fila compacta (kcal + 3 macros): solo el contenido; el cristal lo pone la pieza de la tira. */
 @Composable
 private fun CompactHeader(state: DiarioState, modifier: Modifier = Modifier) {
     val target = state.targets?.kcal ?: 0
     val consumed = state.summary.kcal
-    val borderColor = Pal.Border
-    Column(
-        modifier.fillMaxWidth()
-            // SIN clip: el recorte redondeado cortaba el trazo en las curvas (bezier ≠ arco del clip)
-            // y hacía la esquina más fina. Como el fondo es el mismo que el de la página, el clip no
-            // aporta nada visual; sin él el trazo se dibuja con grosor UNIFORME en recto y curvas.
-            .background(Pal.Bg)
-            .drawWithContent {
-                drawContent()
-                // SOLO el borde inferior + las dos esquinas curvas (nada de laterales ni arriba).
-                // Esquinas con arcTo (arco circular real) e inset = sw/2 para que quepa el trazo.
-                val r = 16.dp.toPx()
-                val sw = 0.7.dp.toPx()   // mismo grosor fino que el borde de las tarjetas
-                val i = sw / 2f
-                val d = 2f * (r - i)   // diámetro del arco de esquina
-                val w = size.width; val h = size.height
-                val p = Path().apply {
-                    moveTo(i, h - r)
-                    // esquina inferior IZQUIERDA (arco circular real de 90°)
-                    arcTo(androidx.compose.ui.geometry.Rect(i, h - i - d, i + d, h - i), 180f, -90f, false)
-                    lineTo(w - r, h - i)
-                    // esquina inferior DERECHA
-                    arcTo(androidx.compose.ui.geometry.Rect(w - i - d, h - i - d, w - i, h - i), 90f, -90f, false)
-                }
-                drawPath(p, borderColor, style = Stroke(sw))
-            }
-            .padding(bottom = 8.dp),
-    ) {
+    run {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp),
+            modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             CompactCol("kcal",
@@ -953,8 +1044,8 @@ private fun SummaryPager(state: DiarioState, actions: DiarioActions) {
                 targetState = page, label = "summary",
                 transitionSpec = {
                     val d = if (targetState > initialState) 1 else -1
-                    (slideInHorizontally(tween(260)) { d * it } + fadeIn(tween(260))) togetherWith
-                        (slideOutHorizontally(tween(260)) { -d * it } + fadeOut(tween(260)))
+                    (slideInHorizontally(tween(240, easing = androidx.compose.animation.core.CubicBezierEasing(0.23f, 1f, 0.32f, 1f))) { d * it / 6 } + fadeIn(tween(200))) togetherWith
+                        (slideOutHorizontally(tween(240, easing = androidx.compose.animation.core.CubicBezierEasing(0.23f, 1f, 0.32f, 1f))) { -d * it / 6 } + fadeOut(tween(140)))
                 },
             ) { p ->
                 if (p == 0) SummaryCard(state, actions) else OtherNutrientsCard(state, actions)

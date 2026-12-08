@@ -1,5 +1,7 @@
 package org.ivansola.minutricion.ui.screens
 
+import org.ivansola.minutricion.ui.components.ambientBackground
+import org.ivansola.minutricion.ui.components.glass
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -382,8 +384,9 @@ fun CrearAlimentoScreen(
         )
     }
 
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Column(Modifier.fillMaxHeight().fillMaxWidth().background(Pal.Bg)) {
+    FullScreenDialog(onDismissRequest = onDismiss) {
+        @Suppress("NAME_SHADOWING") val onDismiss = LocalDialogClose.current
+        Column(Modifier.fillMaxHeight().fillMaxWidth().ambientBackground()) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(32.dp).clip(RoundedCornerShape(50)).background(Pal.Card2)
@@ -394,7 +397,7 @@ fun CrearAlimentoScreen(
                 Text("Crear Alimento", color = Pal.Text, fontWeight = FontWeight.Bold, fontSize = 18.sp)
             }
             Column(
-                Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())
+                Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState(), flingBehavior = org.ivansola.minutricion.ui.components.rememberFirmFling())
                     .padding(horizontal = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
@@ -704,7 +707,7 @@ fun CrearAlimentoScreen(
 @Composable
 private fun SectionCard(title: String, open: Boolean, onToggle: () -> Unit,
                         onFill: (() -> Unit)? = null, content: @Composable () -> Unit) {
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Pal.Card)
+    Column(Modifier.fillMaxWidth().glass(RoundedCornerShape(18.dp))
         .padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(title, color = Pal.Text, fontWeight = FontWeight.Bold, fontSize = 16.sp)
@@ -761,8 +764,9 @@ fun CategoryPickerSheet(onPick: (String) -> Unit, onDismiss: () -> Unit) {
         org.ivansola.minutricion.data.FoodCategories.ALL
             .filter { q.isEmpty() || it.label.lowercase().contains(q) }
     }
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Column(Modifier.fillMaxHeight().fillMaxWidth().background(Pal.Bg).padding(horizontal = 16.dp)) {
+    FullScreenDialog(onDismissRequest = onDismiss) {
+        @Suppress("NAME_SHADOWING") val onDismiss = LocalDialogClose.current
+        Column(Modifier.fillMaxHeight().fillMaxWidth().ambientBackground().padding(horizontal = 16.dp)) {
             Row(Modifier.fillMaxWidth().padding(vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("Elige una categoría", color = Pal.Text, fontWeight = FontWeight.Bold,
                     fontSize = 22.sp, modifier = Modifier.weight(1f))
@@ -788,7 +792,7 @@ fun CategoryPickerSheet(onPick: (String) -> Unit, onDismiss: () -> Unit) {
                 }
             }
             Spacer(Modifier.height(8.dp))
-            LazyColumn(Modifier.fillMaxWidth().weight(1f)) {
+            LazyColumn(Modifier.fillMaxWidth().weight(1f), flingBehavior = org.ivansola.minutricion.ui.components.rememberFirmFling()) {
                 items(list, key = { it.label }) { cat ->
                     Row(
                         Modifier.fillMaxWidth().clickable { onPick(cat.label) }

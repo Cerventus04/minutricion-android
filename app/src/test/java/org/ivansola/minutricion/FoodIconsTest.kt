@@ -39,7 +39,7 @@ class FoodIconsTest {
 
     @get:Rule
     val paparazzi = Paparazzi(
-        deviceConfig = DeviceConfig.PIXEL_5.copy(nightMode = NightMode.NIGHT, screenHeight = 3300),
+        deviceConfig = DeviceConfig.PIXEL_5.copy(nightMode = NightMode.NIGHT, screenHeight = 5200),
         theme = "android:Theme.Material.NoActionBar",
     )
 

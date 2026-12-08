@@ -1,5 +1,6 @@
 package org.ivansola.minutricion.ui.screens
 
+import org.ivansola.minutricion.ui.components.ambientBackground
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -75,18 +76,14 @@ fun AlimentosScreen(onClose: () -> Unit) {
         if (q.isEmpty()) all else all.filter { it.name.lowercase().contains(q) }
     }
 
-    Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Column(Modifier.fillMaxSize().background(Pal.Bg)) {
+    FullScreenDialog(onDismissRequest = onClose) {
+        @Suppress("NAME_SHADOWING") val onClose = LocalDialogClose.current
+        Column(Modifier.fillMaxSize().ambientBackground()) {
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(
-                    Modifier.size(32.dp).clip(CircleShape).background(Pal.Card2).clickable(onClick = onClose),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(Icons.Rounded.ArrowBackIosNew, null, tint = Pal.Text, modifier = Modifier.size(15.dp))
-                }
+                org.ivansola.minutricion.ui.components.GlassCircleButton(Icons.Rounded.ArrowBackIosNew, onClose)
                 Spacer(Modifier.width(12.dp))
                 Text("Mis alimentos", color = Pal.Text, fontWeight = FontWeight.Bold, fontSize = 18.sp,
                     modifier = Modifier.weight(1f))
@@ -108,6 +105,7 @@ fun AlimentosScreen(onClose: () -> Unit) {
                 modifier = Modifier.padding(horizontal = 16.dp))
             LazyColumn(
                 Modifier.fillMaxSize(),
+                    flingBehavior = org.ivansola.minutricion.ui.components.rememberFirmFling(),
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
             ) {
                 items(filtered, key = { it.id }) { food ->

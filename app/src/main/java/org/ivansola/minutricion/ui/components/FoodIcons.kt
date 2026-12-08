@@ -15,7 +15,9 @@ import org.ivansola.minutricion.R
  *  4. el EMOJI que ya deducía la app por el nombre, traducido a su icono del pack;
  *  5. pistas débiles ([lateKeywords]): palabras como "proteína" o "vitaminas" que solo significan
  *     "suplemento" si nada más encaja — "Pechuga alta en proteínas" es pollo;
- *  6. un comodín: bebida genérica u "otros".
+ *  6. un comodín: bebida genérica u "otros";
+ *  7. y, sobre la familia elegida, el alimento CONCRETO si el nombre lo dice ([SPECIFIC]): la fruta
+ *     pasa a ser plátano o fresa, la bollería magdalena o donut, el pescado una lata de conserva…
  *
  * Todas las palabras se buscan como PALABRA con [TextMatch] (tildes y plurales incluidos), nunca
  * como subcadena. El orden de las tablas importa: lo específico va antes que lo general.
@@ -118,6 +120,11 @@ object FoodIcons {
     )
 
     private val strongKeywords: List<Pair<String, Int>> = listOf(
+        // marcas que SOLO venden suplementos: "Gominolas veganas para pelo (Myvitamins)"
+        "myvitamins" to R.drawable.food_suplementos, "essential series" to R.drawable.food_suplementos,
+        "raw series" to R.drawable.food_suplementos, "now foods" to R.drawable.food_suplementos,
+        "swanson" to R.drawable.food_suplementos, "vitaminalia" to R.drawable.food_suplementos,
+        "be essential" to R.drawable.food_suplementos,
         "barrita*" to R.drawable.food_barrita, "bar" to R.drawable.food_barrita, "barra de cereal*" to R.drawable.food_barrita,
         "barras de cereal*" to R.drawable.food_barrita, "barra proteica" to R.drawable.food_barrita,
         "barras proteicas" to R.drawable.food_barrita, "protein bar*" to R.drawable.food_barrita,
@@ -198,6 +205,33 @@ object FoodIcons {
         "napolitana*" to R.drawable.food_panaderia, "palmera*" to R.drawable.food_panaderia,
         "rosquilla*" to R.drawable.food_panaderia, "churro*" to R.drawable.food_panaderia,
         "muffin*" to R.drawable.food_panaderia, "bolleria" to R.drawable.food_panaderia,
+        // "Roscos de galleta con chocolate" son galletas (la frase gana el empate a "rosco*")
+        "roscos de galleta" to R.drawable.food_galletas, "rosco de galleta" to R.drawable.food_galletas,
+        "bizcochito*" to R.drawable.food_galletas,
+        "pastel*" to R.drawable.food_panaderia, "bracito*" to R.drawable.food_panaderia,
+        "picatoste*" to R.drawable.food_panes, "risotto" to R.drawable.food_preparados,
+        "calippo" to R.drawable.food_helados, "turron*" to R.drawable.food_dulces,
+        "hinchad*" to R.drawable.food_cereales, "bolitas" to R.drawable.food_cereales,
+        // "Bombón helado Magnum" es un helado (la frase gana el empate a "bombon*")
+        "bombon helado" to R.drawable.food_helados, "bombones helados" to R.drawable.food_helados,
+        "magnum" to R.drawable.food_helados,
+        "tender*" to R.drawable.food_pollo, "bombon*" to R.drawable.food_chocolates,
+        "almendrada*" to R.drawable.food_galletas, "inflad*" to R.drawable.food_cereales,
+        "porridgle" to R.drawable.food_cereales,
+        "tortilla de trigo" to R.drawable.food_panes, "tortillas de trigo" to R.drawable.food_panes,
+        "tortilla de maiz" to R.drawable.food_panes, "tortillas de maiz" to R.drawable.food_panes,
+        "mini tortillas" to R.drawable.food_panes, "wrap*" to R.drawable.food_panes,
+        "fabada" to R.drawable.food_preparados, "potaje" to R.drawable.food_preparados,
+        "cocido madrileño" to R.drawable.food_preparados, "picos" to R.drawable.food_panes,
+        "piquito*" to R.drawable.food_panes,
+        "crema de verdura*" to R.drawable.food_instantanea, "crema de zanahoria*" to R.drawable.food_instantanea,
+        "crema de calabaza" to R.drawable.food_instantanea, "crema de calabacin" to R.drawable.food_instantanea,
+        "crema de puerro*" to R.drawable.food_instantanea, "crema de champiñon*" to R.drawable.food_instantanea,
+        "crema de marisco*" to R.drawable.food_instantanea,
+        // el aceite puro; tras "en"/"con" es el líquido de otra cosa ("Atún en aceite")
+        "aceite" to R.drawable.food_aceites,
+        "rosco*" to R.drawable.food_panaderia, "cupcake*" to R.drawable.food_panaderia,
+        "gofre*" to R.drawable.food_panaderia, "waffle*" to R.drawable.food_panaderia,
         "cracker*" to R.drawable.food_snacks, "pan de gambas" to R.drawable.food_snacks, "pan rallado" to R.drawable.food_panes,
         "palito salado" to R.drawable.food_snacks, "palitos salados" to R.drawable.food_snacks,
         // galletas, golosinas y postres (en singular: "natilla" también casa con "natillas")
@@ -208,6 +242,10 @@ object FoodIcons {
         "chicle*" to R.drawable.food_dulces, "gominola*" to R.drawable.food_dulces,
         "chuche*" to R.drawable.food_dulces, "cabello de angel" to R.drawable.food_dulces,
         "golosina*" to R.drawable.food_dulces, "praline*" to R.drawable.food_chocolates,
+        // "Chupa Chups" no: también es un SABOR ("Impact Hydrate | Chupa Chups (Myprotein)")
+        "xuxe*" to R.drawable.food_dulces, "piruleta*" to R.drawable.food_dulces,
+        "barquillo*" to R.drawable.food_galletas, "untable*" to R.drawable.food_untables,
+        "yogikid*" to R.drawable.food_yogurt,
         "nachos" to R.drawable.food_snacks, "danonino" to R.drawable.food_yogurt,
         "natilla" to R.drawable.food_postres, "flan" to R.drawable.food_postres,
         "copa" to R.drawable.food_postres, "dalky" to R.drawable.food_postres,
@@ -232,6 +270,7 @@ object FoodIcons {
         // salsas ("salsa de soja", "tomate frito")
         "salsa" to R.drawable.food_salsas, "tomate frito" to R.drawable.food_salsas,
         "ketchup" to R.drawable.food_salsas, "mayonesa" to R.drawable.food_salsas,
+        "mostaza" to R.drawable.food_salsas, "alioli" to R.drawable.food_salsas,
         "crema balsamica" to R.drawable.food_salsas, "balsamic*" to R.drawable.food_salsas,
         "crema de vinagre" to R.drawable.food_salsas, "cremas de vinagre" to R.drawable.food_salsas,
         "crema vinagre" to R.drawable.food_salsas, "banderilla*" to R.drawable.food_aceitunas,
@@ -242,6 +281,7 @@ object FoodIcons {
         "crema de avellana*" to R.drawable.food_untables, "crema de pistacho*" to R.drawable.food_untables,
         "pate" to R.drawable.food_untables, "foie" to R.drawable.food_untables,
         "mermelada" to R.drawable.food_untables, "mantequilla" to R.drawable.food_untables,
+        "confitura*" to R.drawable.food_untables,
         "margarina" to R.drawable.food_untables, "miel" to R.drawable.food_untables,
         "sirope" to R.drawable.food_untables, "nocilla" to R.drawable.food_untables,
         "nutella" to R.drawable.food_untables,
@@ -251,6 +291,7 @@ object FoodIcons {
         "pure de manzana" to R.drawable.food_frutas, "pure de fruta*" to R.drawable.food_frutas,
         // aperitivos
         "snack*" to R.drawable.food_snacks, "chips" to R.drawable.food_snacks,
+        "gusanito*" to R.drawable.food_snacks, "pastillas de miel" to R.drawable.food_dulces,
         "aperitivo*" to R.drawable.food_snacks, "pringles" to R.drawable.food_snacks,
         "gilda*" to R.drawable.food_aceitunas, "aceituna" to R.drawable.food_aceitunas,
         "pepinillo*" to R.drawable.food_aceitunas, "encurtido*" to R.drawable.food_aceitunas,
@@ -331,11 +372,16 @@ object FoodIcons {
         "tofu" to R.drawable.food_soja, "edamame" to R.drawable.food_soja, "soja" to R.drawable.food_soja,
         "semilla" to R.drawable.food_semillas, "chia" to R.drawable.food_semillas,
         "pipa" to R.drawable.food_semillas, "sesamo" to R.drawable.food_semillas,
+        // sin raíz: "Bombón almendrado" no es una almendra
+        "almendra" to R.drawable.food_frutos_secos, "avellana" to R.drawable.food_frutos_secos,
+        "cacahuete" to R.drawable.food_frutos_secos, "nuez" to R.drawable.food_frutos_secos,
+        "pistacho" to R.drawable.food_frutos_secos, "anacardo" to R.drawable.food_frutos_secos,
+        "macadamia" to R.drawable.food_frutos_secos,
+        "brotes" to R.drawable.food_verduras, "altramuz" to R.drawable.food_legumbres,
     )
 
     /** C. Sabores y aderezos: lo más débil. Manda el orden de la lista. */
     private val flavorKeywords: List<Pair<String, Int>> = listOf(
-        // NO "aceite": "Atún en aceite" es atún; el aceite puro ya lo resuelve el emoji
         "especia" to R.drawable.food_especias, "pimienta" to R.drawable.food_especias,
         "pimenton" to R.drawable.food_especias, "oregano" to R.drawable.food_especias,
         "canela" to R.drawable.food_especias, "comino" to R.drawable.food_especias,
@@ -420,20 +466,36 @@ object FoodIcons {
         "now foods" to R.drawable.food_suplementos, "cecina" to R.drawable.food_embutidos,
         // grano suelto; aquí y no antes para que "Pan de espelta" siga siendo pan (lo da el emoji)
         "espelta" to R.drawable.food_granos,
-        // marcas que solo venden nutrición deportiva: si nada más ha encajado, es un suplemento
-        "essential series" to R.drawable.food_suplementos, "vitobest" to R.drawable.food_suplementos,
-        "drasanvi" to R.drawable.food_suplementos, "quamtrax" to R.drawable.food_suplementos,
+        // Ecosana (Drasanvi) también vende fruta seca y cereales: solo si nada más encaja
+        "drasanvi" to R.drawable.food_suplementos,
+        // NO "vegecampo": es la marca de VERDURAS de Dia ("Ajo troceado Dia Vegecampo")
+        "garden gourmet" to R.drawable.food_carne_vegetal, "granini" to R.drawable.food_zumo,
+    )
+
+    /**
+     * Marcas de un solo tipo de producto que se miran ANTES que el emoji: en sus nombres la fruta
+     * suele ser el sabor ("Amino Prime - Limón (Prozis)", "Megatorcida de cereza HARIBO"), y el
+     * emoji la tomaba por una fruta. Van después de las palabras clave, porque algunas también
+     * venden comida ("Crema de cacahuete (Prozis)" es un untable).
+     */
+    private val FLAVOR_FAMILIES = setOf(R.drawable.food_frutas, R.drawable.food_verduras,
+        R.drawable.food_chocolates, R.drawable.food_leche, R.drawable.food_especias,
+        // el emoji de "crema", "azúcar" o "sándwich": "Crema de limón (Prozis)", "Sándwich sabor nata (Dulcesol)"
+        R.drawable.food_instantanea, R.drawable.food_panaderia, R.drawable.food_fiambres)
+
+    private val brandKeywords: List<Pair<String, Int>> = listOf(
+        "vitobest" to R.drawable.food_suplementos, "quamtrax" to R.drawable.food_suplementos,
         "amix" to R.drawable.food_suplementos, "bigsuplements" to R.drawable.food_suplementos,
         "226ers" to R.drawable.food_suplementos, "musclecore" to R.drawable.food_suplementos,
-        "myvitamins" to R.drawable.food_suplementos, "swanson" to R.drawable.food_suplementos,
-        "myprotein" to R.drawable.food_suplementos, "prozis" to R.drawable.food_suplementos,
-        "sport series" to R.drawable.food_suplementos, "hsn" to R.drawable.food_suplementos,
-        "evobomb" to R.drawable.food_suplementos, "evordx" to R.drawable.food_suplementos,
-        // otras marcas de un solo tipo de producto
+        "myprotein" to R.drawable.food_suplementos, "mypro" to R.drawable.food_suplementos,
+        "prozis" to R.drawable.food_suplementos, "sport series" to R.drawable.food_suplementos,
+        "hsn" to R.drawable.food_suplementos, "evobomb" to R.drawable.food_suplementos,
+        "evordx" to R.drawable.food_suplementos, "black line" to R.drawable.food_suplementos,
+        "max protein" to R.drawable.food_suplementos,
         "dulcesol" to R.drawable.food_panaderia, "torras" to R.drawable.food_chocolates,
-        "haribo" to R.drawable.food_dulces, "be essential" to R.drawable.food_suplementos,
-        "raw series" to R.drawable.food_suplementos, "granini" to R.drawable.food_zumo,
-        "vegecampo" to R.drawable.food_carne_vegetal, "garden gourmet" to R.drawable.food_carne_vegetal,
+        "haribo" to R.drawable.food_dulces, "fini" to R.drawable.food_dulces, "trolli" to R.drawable.food_dulces,
+        "collmar" to R.drawable.food_suplementos, "pompadour" to R.drawable.food_te,
+        "pompadur" to R.drawable.food_te, "hornimans" to R.drawable.food_te,
     )
 
     /** Traducción del emoji que ya deducía la app. */
@@ -524,10 +586,19 @@ object FoodIcons {
             (afterWord(n, at, "a") && afterWord(n, at - 2, "sabor")) ||
             (icon in PREPARED_IN && afterWord(n, at, "en"))
 
-    private val PREPARED_IN = setOf(R.drawable.food_salsas, R.drawable.food_postres)
+    private val PREPARED_IN = setOf(R.drawable.food_salsas, R.drawable.food_postres, R.drawable.food_aceites)
     private val COATINGS = setOf(R.drawable.food_chocolates, R.drawable.food_helados)
 
     /** Como [first], pero sin contar las apariciones secundarias ([secondary]). */
+    /** Si el producto es "aceite" pero antes en el nombre va un ingrediente, es ese ingrediente en aceite. */
+    private fun oilOrIngredient(n: String, product: Int, accept: (Int) -> Boolean): Int {
+        if (product != R.drawable.food_aceites) return product
+        val oilAt = TextMatch.indicesOf(n, "aceite").firstOrNull() ?: return product
+        return ingredientKeywords.firstOrNull { (k, icon) ->
+            accept(icon) && TextMatch.indicesOf(n, k).any { it < oilAt && !secondary(n, it, icon) }
+        }?.second ?: product
+    }
+
     private fun firstMain(n: String, table: List<Pair<String, Int>>, accept: (Int) -> Boolean) =
         table.firstOrNull { (k, icon) ->
             accept(icon) && TextMatch.indicesOf(n, k).any { !secondary(n, it, icon) }
@@ -555,7 +626,7 @@ object FoodIcons {
             ?: startKeywords.firstOrNull { accept(it.second) && startsWithWord(n, it.first) }?.second
             ?: first(n, strongKeywords, accept)
             ?: startAfterStrongKeywords.firstOrNull { accept(it.second) && startsWithWord(n, it.first) }?.second
-            ?: earliest(n, productKeywords, accept)
+            ?: earliest(n, productKeywords, accept)?.let { p -> oilOrIngredient(n, p, accept) }
             ?: firstMain(n, ingredientKeywords, accept)
             ?: first(n, flavorKeywords, accept)
 
@@ -584,14 +655,118 @@ object FoodIcons {
         R.drawable.food_verduras to setOf(R.drawable.food_aceitunas),
     )
 
-    fun resFor(name: String, drink: Boolean = isDrink(name), category: String? = null): Int {
+    /**
+     * El alimento CONCRETO dentro de su familia, cuando el nombre lo dice. Va al final, sobre la
+     * familia ya decidida: así "Plátano" (fruta) sale con el plátano, pero "Yogur de fresa" sigue
+     * siendo un yogur y "Zumo de naranja" un zumo. Entre varios candidatos gana el que va antes en
+     * el nombre ("Ensalada de tomate" es ensalada), y no cuenta lo que va tras "con" o "sabor".
+     */
+    private val SPECIFIC: Map<Int, List<Pair<String, Int>>> = run {
+        fun t(icon: Int, keys: String) = keys.split('|').map { it.trim() to icon }
+        val fruta = t(R.drawable.food_platano, "platano | banana") +
+            t(R.drawable.food_citricos, "naranja | mandarina | clementina | limon | lima | pomelo | citrico*") +
+            t(R.drawable.food_fresa, "fresa | freson") + t(R.drawable.food_uvas, "uva") +
+            t(R.drawable.food_cereza, "cereza | picota") +
+            t(R.drawable.food_arandanos, "arandano | frambuesa | mora | grosella | frutos rojos | frutos del bosque") +
+            t(R.drawable.food_pina, "piña") + t(R.drawable.food_sandia, "sandia | melon") +
+            t(R.drawable.food_aguacate, "aguacate | guacamole")
+        val verdura = t(R.drawable.food_tomate, "tomate*") + t(R.drawable.food_zanahoria, "zanahoria") +
+            t(R.drawable.food_lechuga, "lechuga | ensalada* | espinaca | canonigo | rucula | escarola | cogollo |" +
+                " brotes | mezclum | kale | berro | acelga") +
+            t(R.drawable.food_setas, "seta | champiñon | boletus | hongo | shiitake | portobello") +
+            t(R.drawable.food_pimiento, "pimiento | guindilla | jalapeño | chile") +
+            t(R.drawable.food_ajo, "ajo | cebolla* | puerro | chalota | cebolleta") + t(R.drawable.food_maiz, "maiz")
+        val marisco = t(R.drawable.food_mejillon, "mejillon* | almeja | berberecho | navaja | vieira | zamburiña* | ostra") +
+            t(R.drawable.food_pulpo, "pulpo | calamar* | sepia | chipiron* | pota | poton")
+        val batido = t(R.drawable.food_batido, "batido* | shake | smoothie | milkshake")
+        val bacon = t(R.drawable.food_bacon, "bacon | beicon | panceta | tocino")
+        mapOf(
+            R.drawable.food_frutas to fruta,
+            R.drawable.food_verduras to verdura,
+            // la salsa de tomate es tomate; el ketchup y la mayonesa siguen siendo el bote
+            R.drawable.food_salsas to t(R.drawable.food_tomate, "tomate* | sofrito"),
+            R.drawable.food_pescado to marisco +
+                t(R.drawable.food_conserva, "lata | conserva* | al natural | en aceite | escabeche | en tomate |" +
+                    " ventresca | atun claro | bonito del norte | sardina* | caballa | anchoa* | melva"),
+            R.drawable.food_mariscos to marisco,
+            R.drawable.food_panaderia to
+                t(R.drawable.food_magdalena, "magdalena* | madalena* | muffin* | cupcake*") +
+                t(R.drawable.food_donut, "donut* | rosquilla* | rosco* | berlina*") +
+                t(R.drawable.food_tarta, "bizcocho* | tarta | tartaleta* | brazo | cake | brownie* | pastel* | cheesecake") +
+                t(R.drawable.food_tortitas_americanas, "tortita americana | tortitas americanas | tortita proteica |" +
+                    " tortitas proteicas | pancake* | crep* | gofre* | waffle*"),
+            R.drawable.food_panes to
+                t(R.drawable.food_pan_molde, "pan de molde | molde | rebanada* | tostada* | pan tostado | biscote* | sandwich") +
+                t(R.drawable.food_baguette, "baguet* | barra de pan | barra | chapata* | hogaza* | pan rustico"),
+            R.drawable.food_dulces to
+                t(R.drawable.food_gominolas, "gominola* | golosina* | chuche* | xuxe* | ositos | gummy | haribo |" +
+                    " regaliz | nubes | trolli") +
+                t(R.drawable.food_piruleta, "piruleta* | chupa chups | chupachups | lollipop"),
+            R.drawable.food_helados to
+                t(R.drawable.food_polo, "polo* | paleta helada | calippo") +
+                t(R.drawable.food_helado_tarrina, "tarrina* | ben&jerry* | ben & jerry* | carte d'or"),
+            // "Mantequilla de cacahuete" es crema de cacahuete: se queda en el tarro
+            R.drawable.food_untables to t(R.drawable.food_untables, "mantequilla de cacahuete") +
+                t(R.drawable.food_miel, "miel") + t(R.drawable.food_mantequilla, "mantequilla | margarina | ghee"),
+            R.drawable.food_fiambres to bacon,
+            R.drawable.food_embutidos to bacon,
+            R.drawable.food_cerdo to bacon,
+            R.drawable.food_bebidas to t(R.drawable.food_agua, "^agua | agua mineral | agua con gas | agua de coco") +
+                t(R.drawable.food_isotonica, "isotonic* | hipotonic* | electrolito* | hidratacion | hydration |" +
+                    " aquarius | powerade | gatorade | bebida deportiva | sport drink | sports drink") + batido,
+            R.drawable.food_leche to batido,
+            R.drawable.food_alcohol to
+                t(R.drawable.food_licores, "whisk* | ron | ginebra | gin | vodka | licor* | brandy | tequila | orujo |" +
+                    " pacharan | vermut | vermouth | anis | coctel* | cocktail* | mojito | espirituosa | ratafia |" +
+                    " cognac | coñac | absenta") +
+                t(R.drawable.food_cava, "cava | champan | champagne | espumoso | prosecco | frizzante | lambrusco | moscato"),
+            R.drawable.food_suplementos to
+                t(R.drawable.food_omega, "omega | aceite de pescado | fish oil | krill | aceite de higado de bacalao") +
+                t(R.drawable.food_isotonica, "isotonic* | hipotonic* | electrolito* | sales minerales | hydration | hidratacion"),
+            R.drawable.food_snacks to
+                t(R.drawable.food_chips, "patatas fritas | patatas chips | chips | crisps | lays | ruffles | pringles"),
+            // "Piquitos bajo contenido en sal", "Real Bites Sal & Pimienta": la sal solo cuenta delante
+            R.drawable.food_especias to t(R.drawable.food_sal, "^sal | escamas de sal | molinillo de sal | flor de sal"),
+            R.drawable.food_granos to t(R.drawable.food_arroz, "arroz"),
+            R.drawable.food_preparados to t(R.drawable.food_arroz, "arroz"),
+        )
+    }
+
+    /** [SPECIFIC] aplicado a una familia: la clave que aparece antes en el nombre, si alguna. */
+    private fun specialize(family: Int, n: String): Int {
+        val table = SPECIFIC[family] ?: return family
+        var best = family
+        var bestAt = Int.MAX_VALUE
+        for ((k, icon) in table) {
+            // "^clave": solo si el nombre EMPIEZA por ella
+            val at = if (k.startsWith("^")) { if (startsWithWord(n, k.drop(1))) 0 else continue }
+                else TextMatch.indicesOf(n, k).firstOrNull { !secondary(n, it, family) } ?: continue
+            if (at < bestAt) { best = icon; bestAt = at }
+        }
+        return best
+    }
+
+    private data class ResKey(val name: String, val drink: Boolean, val category: String?)
+    private val resCache = java.util.concurrent.ConcurrentHashMap<ResKey, Int>()
+
+    /** Icono de un alimento; cacheado: solo depende de sus argumentos y cuesta muchas regex. */
+    fun resFor(name: String, drink: Boolean = isDrink(name), category: String? = null): Int =
+        resCache.getOrPut(ResKey(name, drink, category)) { resForUncached(name, drink, category) }
+
+    private fun resForUncached(name: String, drink: Boolean, category: String?): Int {
+        val n = TextMatch.normalize(name).trim()
         // "Otros" no dice nada: se decide por el nombre
         category?.let { byCategory[it] }?.takeIf { it != R.drawable.food_otros }?.let { byCat ->
             val byName = resFor(name, drink, null)
-            return if (byName in REFINE[byCat].orEmpty()) byName else byCat
+            val sameFamily = byName in REFINE[byCat].orEmpty() ||
+                SPECIFIC[byCat].orEmpty().any { it.second == byName }
+            return if (sameFamily) byName else specialize(byCat, n)
         }
-        val n = TextMatch.normalize(name).trim()
+        return specialize(family(name, n, drink), n)
+    }
 
+    /** La familia del alimento (fruta, pescado, bollería…) antes de afinar con [specialize]. */
+    private fun family(name: String, n: String, drink: Boolean): Int {
         if (drink) {
             // Una bebida solo acepta iconos de bebida. Sin esto, "Bebida de canela y limón" casaba
             // con "canela" y salía con la hoja de especias.
@@ -604,7 +779,12 @@ object FoodIcons {
         if (DOSE.containsMatchIn(n)) return R.drawable.food_suplementos
         supplementStart.firstOrNull { (k, _) -> startsWithWord(n, k) }?.let { return it.second }
         keyword(n)?.let { return it }
-        byEmoji[foodEmoji(name, false, null)]?.let { return it }
+        val byEmojiIcon = byEmoji[foodEmoji(name, false, null)]
+        // la fruta, el chocolate o la leche del nombre suelen ser el SABOR en estas marcas ("Sport
+        // Drink - Limón (Amix)"); pero si el emoji dice huevo, patatas o arroz, eso es lo que es
+        // ("Claras de huevo (Vitobest)", "Patatas fritas proteicas (Myprotein)")
+        if (byEmojiIcon == null || byEmojiIcon in FLAVOR_FAMILIES) first(n, brandKeywords)?.let { return it }
+        byEmojiIcon?.let { return it }
         first(n, lateKeywords)?.let { return it }
         return R.drawable.food_otros
     }

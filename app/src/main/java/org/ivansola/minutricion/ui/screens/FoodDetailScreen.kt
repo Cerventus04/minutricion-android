@@ -1,5 +1,7 @@
 package org.ivansola.minutricion.ui.screens
 
+import org.ivansola.minutricion.ui.components.ambientBackground
+import org.ivansola.minutricion.ui.components.glass
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -42,6 +44,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -129,7 +132,7 @@ private fun refetchFood(f: Food): Food? {
         val q = f.name.substringBefore(" (").trim()
         if (q.length < 3) null else {
             val country = Db.getSetting("food_country", "es") ?: "es"
-            val match = Off.search(q, country, 10)
+            val match = Off.search(q, country, 10).orEmpty()
                 .firstOrNull { normName(it.label) == normName(f.name) || normName(it.name) == normName(q) }
             if (match != null && match.code.isNotBlank()) Off.byBarcode(match.code) ?: match else match
         }
@@ -217,16 +220,20 @@ private fun FoodDetailContent(
 
     val headerTint = org.ivansola.minutricion.ui.components.rememberFoodColor(
         food.name, drink, food.category)
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    FullScreenDialog(onDismissRequest = onDismiss) {
+        @Suppress("NAME_SHADOWING") val onDismiss = LocalDialogClose.current
         Column(
-            Modifier.fillMaxSize().background(Pal.Bg)
+            Modifier.fillMaxSize().ambientBackground()
                 // Banda superior teñida con el color del alimento, que se funde con el fondo hacia
                 // abajo: da ambiente a la ficha sin tocar la legibilidad del contenido.
                 .drawBehind {
                     drawRect(
                         androidx.compose.ui.graphics.Brush.verticalGradient(
-                            0f to headerTint.copy(alpha = 0.42f),
-                            0.55f to headerTint.copy(alpha = 0.16f),
+                            // nace transparente: la ventana del diálogo empieza bajo la barra de
+                            // estado y un color pleno arriba dejaba un corte recto contra el negro
+                            0f to headerTint.copy(alpha = 0f),
+                            0.22f to headerTint.copy(alpha = 0.34f),
+                            0.6f to headerTint.copy(alpha = 0.14f),
                             1f to Color.Transparent,
                             endY = size.height * 0.34f,
                         ),
@@ -235,10 +242,18 @@ private fun FoodDetailContent(
                 }
         ) {
             TopBar(food.name, onDismiss, fav) { fav = Db.toggleFavorite(food.name) }
+            // La lista pasa POR DEBAJO del panel de Cantidad/Porción/Añadir, que flota en cristal.
+            val listBackdrop = org.ivansola.minutricion.ui.components.rememberGlassBackdrop()
+            var footerH by remember { mutableIntStateOf(0) }
+            val density = androidx.compose.ui.platform.LocalDensity.current
             Box(Modifier.weight(1f)) {
+              Box(Modifier.fillMaxSize()
+                  .then(org.ivansola.minutricion.ui.components.glassSourceModifier(listBackdrop))) {
                 LazyColumn(
                     Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
+                    flingBehavior = org.ivansola.minutricion.ui.components.rememberFirmFling(),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp,
+                        bottom = with(density) { footerH.toDp() } + 20.dp),
                 ) {
                     item {
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -262,7 +277,16 @@ private fun FoodDetailContent(
                         }
                     }
                 }
-            }
+              }
+              org.ivansola.minutricion.ui.components.LiquidGlass(
+                  listBackdrop,
+                  // panel FLOTANTE, con las cuatro esquinas redondeadas y margen: pegado abajo con
+                  // esquinas rectas, el canto se cortaba contra las esquinas redondas de la pantalla
+                  RoundedCornerShape(28.dp),
+                  Modifier.align(Alignment.BottomCenter).padding(start = 10.dp, end = 10.dp, bottom = 12.dp)
+                      .fillMaxWidth().onSizeChanged { footerH = it.height },
+                  blur = 16.dp, refraction = 18.dp, tint = Color(0xB3050506), cornerRadius = 28.dp,
+              ) {
             Footer(
                 qty = qty, onQtyChange = { qty = it }, unit = unit,
                 portions = portions, portionIdx = portionIdx,
@@ -276,6 +300,8 @@ private fun FoodDetailContent(
                 // registra el componente elegido (nombre "Surtido X — Componente" y sus macros).
                 onConfirm = { if (g > 0) onConfirm(view, g, selMeal) },
             )
+              }
+            }
         }
     }
 }
@@ -286,13 +312,7 @@ private fun TopBar(title: String, onClose: () -> Unit, fav: Boolean, onFav: () -
         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // Sin disco de fondo: así se ve la banda del color del alimento por detrás de la flecha.
-        Box(
-            Modifier.size(32.dp).clip(CircleShape).clickable(onClick = onClose),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(Icons.Rounded.ArrowBackIosNew, null, tint = Pal.Text, modifier = Modifier.size(15.dp))
-        }
+        org.ivansola.minutricion.ui.components.GlassCircleButton(Icons.Rounded.ArrowBackIosNew, onClose)
         Spacer(Modifier.width(12.dp))
         Text(title, color = Pal.Text, fontWeight = FontWeight.Bold, fontSize = 17.sp, maxLines = 1,
             modifier = Modifier.weight(1f))
@@ -401,7 +421,7 @@ private fun ExpandCard(
     title: String, open: Boolean, onToggle: () -> Unit,
     content: @Composable () -> Unit,
 ) {
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Pal.Card)) {
+    Column(Modifier.fillMaxWidth().glass(RoundedCornerShape(14.dp))) {
         Row(
             Modifier.fillMaxWidth().clickable(onClick = onToggle)
                 .padding(horizontal = 14.dp, vertical = 12.dp),
@@ -545,7 +565,7 @@ private fun Footer(
 ) {
     var portionMenu by remember { mutableStateOf(false) }
     Column(
-        Modifier.fillMaxWidth().background(Pal.Bg).padding(12.dp),
+        Modifier.fillMaxWidth().padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         // Campos estilo Fitia: "Cantidad" (número) + "Porción" (selector), en cajas redondeadas.

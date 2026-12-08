@@ -130,7 +130,8 @@ fun IaFotoScreen(
     knownBarcode: String = "",
     shots: Set<Gemini.Shot> = Gemini.Shot.entries.toSet(),
 ) {
-    Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    FullScreenDialog(onDismissRequest = onClose, useWindow = true) {
+        @Suppress("NAME_SHADOWING") val onClose = LocalDialogClose.current
         val steps = remember(knownBarcode, shots) {
             STEPS.filter {
                 // solo los pasos que pide el apartado, y sin el del código si ya se conoce
@@ -138,7 +139,7 @@ fun IaFotoScreen(
             }
         }
         // no debería pasar, pero si no queda ningún paso que pedir no tiene sentido abrir la cámara
-        if (steps.isEmpty()) { LaunchedEffect(Unit) { onClose() }; return@Dialog }
+        if (steps.isEmpty()) { LaunchedEffect(Unit) { onClose() }; return@FullScreenDialog }
         val context = LocalContext.current
         val scope = rememberCoroutineScope()
         var granted by remember {

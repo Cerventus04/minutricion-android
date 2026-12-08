@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generado por tools/pack_to_vectordrawable.py a partir de mejillon.svg. No editar a mano. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp" android:height="32dp"
+    android:viewportWidth="32" android:viewportHeight="32">
+    <path android:pathData="M 11.145 10.603 L 12.151 10.371 L 13.246 10.393 L 14.408 10.625 L 15.602 11.079 L 16.818 11.72 L 18.234 12.693 L 19.406 13.711 L 20.523 14.872 L 21.596 16.221 L 22.624 17.78 L 23.443 19.318 L 24.04 20.8 L 24.394 22.171 L 24.504 23.365 L 24.46 23.885 L 24.35 24.338 L 24.162 24.726 L 23.907 25.035 L 23.575 25.256 L 23.21 25.4 L 22.79 25.478 L 22.149 25.5 L 20.866 25.29 L 19.627 24.88 L 18.112 24.139 L 16.796 23.288 L 15.524 22.259 L 14.33 21.043 L 13.235 19.638 L 12.107 17.891 L 11.189 16.133 L 10.537 14.463 L 10.305 13.589 L 10.205 12.97 L 10.172 12.406 L 10.205 11.897 L 10.316 11.466 L 10.504 11.09 L 10.78 10.802 Z"
+        android:strokeColor="#F2F0EC" android:strokeWidth="1.35"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+    <path android:pathData="M 19.03 11.919 L 19.119 10.891 L 19.108 10.05 L 19.008 9.254 L 18.831 8.524 L 18.577 7.85 L 18.223 7.252 L 17.924 6.876 L 17.46 6.589 L 17.062 6.5 L 16.476 6.533 L 15.989 6.677 L 15.292 6.987 L 14.739 7.319 L 13.987 7.872 L 12.494 9.254 L 13.843 9.365 L 14.706 9.564 L 15.403 9.796 L 16.299 10.172 L 17.183 10.647 L 18.057 11.2 Z M 9.199 13.7 L 8.458 15.325 L 7.883 17.139 L 7.573 18.886 L 7.496 19.826 L 7.507 20.711 L 7.584 21.518 L 7.728 22.248 L 7.949 22.868 L 8.237 23.376 L 8.602 23.763 L 8.944 23.962 L 9.342 24.062 L 9.774 24.073 L 10.592 23.896 L 11.488 23.487 L 12.45 22.879 L 13.611 21.906 L 12.903 21.054 L 12.163 20.037 L 10.858 17.924 L 10.316 16.874 L 9.851 15.823 L 9.475 14.784 Z"
+        android:strokeColor="#F2F0EC" android:strokeWidth="1.35"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+    <path android:pathData="M 12.605 13.788 C 15.148 14.784 17.471 17.106 18.798 19.981"
+        android:strokeColor="#C9A227" android:strokeWidth="1.35"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+</vector>

@@ -97,6 +97,8 @@ fun Modifier.raised(
     .shadow(elevation, shape, clip = false)
     .clip(shape)
     .background(Brush.verticalGradient(listOf(top, bottom)))
+    // brillo especular de cristal en la mitad de arriba (proporcional al brillo del canto)
+    .background(Brush.verticalGradient(0f to Color.White.copy(alpha = highlight * 0.55f), 0.5f to Color.Transparent))
     .border(
         borderWidth,
         if (uniformBorder) SolidColor(Color.White.copy(alpha = highlight))
@@ -140,8 +142,8 @@ val TrackBottom = Color(0xFF232327)
 val BtnYellowTop = Color(0xFFFFD24E)
 val BtnYellowBottom = Color(0xFFEDAC0C)
 /** Tonos de un botón oscuro dentro de una tarjeta (más claros que ella, para que sobresalga). */
-val BtnDarkTop = Color(0xFF26262C)
-val BtnDarkBottom = Color(0xFF141417)
+val BtnDarkTop = Color(0x2EFFFFFF)   // cristal: blanco translúcido sobre lo que haya detrás
+val BtnDarkBottom = Color(0x12FFFFFF)
 
 /** Relieve de un botón amarillo. El brillo del bisel sube mucho: sobre un color claro, un blanco
  *  al 11 % (el de las tarjetas) no se distingue del propio amarillo. */
@@ -149,8 +151,8 @@ fun Modifier.raisedYellow(shape: Shape, elevation: Dp = 6.dp) =
     raised(shape, BtnYellowTop, BtnYellowBottom, highlight = 0.40f, shade = 0.22f, elevation)
 
 /** Relieve de un botón oscuro. */
-fun Modifier.raisedDark(shape: Shape, elevation: Dp = 6.dp) =
-    raised(shape, BtnDarkTop, BtnDarkBottom, highlight = 0.13f, elevation = elevation)
+fun Modifier.raisedDark(shape: Shape, @Suppress("UNUSED_PARAMETER") elevation: Dp = 6.dp) =
+    raised(shape, BtnDarkTop, BtnDarkBottom, highlight = 0.26f, elevation = 0.dp)  // cristal: sin sombra (se veria a traves)
 
 /**
  * Botón de acción principal (amarillo, texto centrado). Estaba repetido casi igual en cinco
@@ -183,14 +185,10 @@ fun AppCard(
     padding: Dp = 14.dp,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val shape = RoundedCornerShape(18.dp)
+    val shape = RoundedCornerShape(22.dp)
     Column(
-        modifier
-            // borde fino y del mismo tono en todo el contorno; el volumen lo sigue dando el
-            // degradado del fondo, no el bisel.
-            .raised(shape, CardTop, CardBottom, highlight = 0.11f, elevation = 10.dp,
-                uniformBorder = true, borderWidth = 0.6.dp)
-            .padding(padding),
+        // cristal translúcido sobre el fondo ambiental (ver Glass.kt)
+        modifier.glass(shape).padding(padding),
         content = content,
     )
 }
@@ -279,9 +277,18 @@ private val COFFEE_CAPSULE_WORDS = listOf(
 )
 
 /** true si el nombre parece una bebida (unidad ml vs g). */
-private val NOT_DRINK_PHRASES = listOf("en su jugo", "jugo cocido", "al jugo")
+private val NOT_DRINK_PHRASES = listOf(
+    "en su jugo", "jugo cocido", "al jugo", "naranja de zumo", "naranjas de zumo",
+    "bombones de licor", "bombon de licor",
+)
 
-fun isDrink(name: String): Boolean {
+// Clasificar un nombre pasa por decenas de expresiones regulares y cada fila de alimento lo pide
+// varias veces al componerse (cada página nueva del Diario): el resultado solo depende del nombre.
+private val drinkCache = java.util.concurrent.ConcurrentHashMap<String, Boolean>()
+
+fun isDrink(name: String): Boolean = drinkCache.getOrPut(name) { isDrinkUncached(name) }
+
+private fun isDrinkUncached(name: String): Boolean {
     val n = TextMatch.normalize(name)
     fun any(words: List<String>) = words.any { TextMatch.contains(n, it) }
     // "Mejillones en su jugo": el jugo es el caldo de la conserva
@@ -392,7 +399,7 @@ fun CalorieGauge(consumed: Double, target: Int, modifier: Modifier = Modifier) {
     }
     // El progreso del velocímetro se ANIMA (crece) al aparecer o al cambiar de día.
     val animT = remember { Animatable(0f) }
-    LaunchedEffect(curTarget) { animT.animateTo(curTarget, tween(500)) }
+    LaunchedEffect(curTarget) { animT.animateTo(curTarget, tween(420, easing = androidx.compose.animation.core.CubicBezierEasing(0.23f, 1f, 0.32f, 1f))) }
 
     Canvas(modifier) {
         val curT = animT.value
@@ -491,7 +498,7 @@ fun MacroColumn(
 fun MacroTrack(frac: Float, reached: Boolean, height: Dp, color: Color? = null) {
     val target = frac.coerceIn(0f, 1f)
     val anim = remember { Animatable(0f) }
-    LaunchedEffect(target) { anim.animateTo(target, tween(450)) }
+    LaunchedEffect(target) { anim.animateTo(target, tween(380, easing = androidx.compose.animation.core.CubicBezierEasing(0.23f, 1f, 0.32f, 1f))) }
     // El verde de "objetivo cumplido" manda sobre el color del macro: informa, no decora.
     val col = if (reached) Pal.Green else color ?: Pal.Yellow
     Box(Modifier.fillMaxWidth().height(height).clip(CircleShape).background(Pal.Track)) {

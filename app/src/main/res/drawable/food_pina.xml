@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generado por tools/pack_to_vectordrawable.py a partir de pina.svg. No editar a mano. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp" android:height="32dp"
+    android:viewportWidth="32" android:viewportHeight="32">
+    <path android:pathData="M 21.278 18.639 C 21.278 19.843 21.034 21.027 20.571 22.07 C 20.108 23.113 19.441 23.979 18.639 24.581 C 17.837 25.183 16.926 25.5 16 25.5 C 15.074 25.5 14.163 25.183 13.361 24.581 C 12.559 23.979 11.892 23.113 11.429 22.07 C 10.966 21.027 10.722 19.843 10.722 18.639 C 10.722 17.435 10.966 16.251 11.429 15.208 C 11.892 14.165 12.559 13.299 13.361 12.697 C 14.163 12.095 15.074 11.778 16 11.778 C 16.926 11.778 17.837 12.095 18.639 12.697 C 19.441 13.299 20.108 14.165 20.571 15.208 C 21.034 16.251 21.278 17.435 21.278 18.639 Z"
+        android:strokeColor="#F2F0EC" android:strokeWidth="1.35"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+    <path android:pathData="M 13.361 13.889 L 19.695 20.222 M 12.305 17.583 L 17.583 22.861 M 18.639 13.889 L 12.305 20.222 M 19.695 17.583 L 14.417 22.861"
+        android:strokeColor="#F2F0EC" android:strokeWidth="1.35"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+    <path android:pathData="M 16 11.778 L 16 6.5 M 16 11.778 L 12.833 8.083 M 16 11.778 L 19.167 8.083 M 16 11.778 L 11.566 10.194 M 16 11.778 L 20.434 10.194"
+        android:strokeColor="#C9A227" android:strokeWidth="1.35"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+</vector>

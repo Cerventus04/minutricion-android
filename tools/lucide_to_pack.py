@@ -50,6 +50,27 @@ BBOX = {
     "propios/zumo": [4.5, 3, 17.5, 19], "propios/te": [2, 2.5, 18, 19.5],
     "propios/aceitunas": [3, 2.4, 18.6, 18.6], "propios/embutido": [2.5, 4, 19, 18],
     "propios/postre": [3, 7, 18, 14],
+    # tercera tanda (identidad por alimento), medidos con svgelements
+    "lucide/banana": [2, 2, 20.001, 20], "lucide/citrus": [2.001, 2.009, 19.994, 19.99],
+    "lucide/cherry": [2, 2, 20, 20], "lucide/grape": [2, 2, 20, 20],
+    "lucide/carrot": [2.27, 2, 19.73, 19.7], "lucide/leafy-green": [1.999, 1.999, 20.002, 20.025],
+    "lucide/donut": [1.966, 1.992, 20, 20], "lucide/cake-slice": [3, 3, 18, 18],
+    "lucide/lollipop": [3, 3, 18, 18], "lucide/ice-cream-bowl": [4, 3, 16, 18],
+    "lucide/martini-oliva": [5, 3, 14, 19],
+    "tabler/melon-semillas": [3.016, 3.342, 16.984, 16.658], "tabler/avocado": [3, 3, 18, 18],
+    "tabler/mushroom": [4, 3, 16, 18], "tabler/pepper": [3, 4, 17, 15],
+    "tabler/bowl-chopsticks": [3, 2, 18, 19], "tabler/bread-semillas": [3, 4, 17.999, 16],
+    "tabler/baguette": [3, 3, 18, 17.998], "tabler/ice-cream": [8, 3, 8, 18.5],
+    "tabler/bottle": [7, 2, 10, 19], "tabler/glass-champagne": [8, 3, 8, 18],
+    "tabler/milkshake": [6, 3, 12, 18], "tabler/salt": [5.861, 4, 12.278, 16],
+    "propios/fresa": [4.5, 3, 15, 18.5], "propios/arroz": [3, 3, 19, 17.5], "propios/arandanos": [4, 2.5, 16, 19], "propios/pina": [7, 3.5, 10, 18],
+    "propios/tomate": [4, 3, 16, 18], "propios/ajo": [5, 2, 14, 19.5], "propios/maiz": [5.3, 2.5, 13.4, 19],
+    "propios/magdalena": [3.767, 3.949, 16.466, 17.051], "propios/tortitas_americanas": [2.5, 7, 19, 13.5],
+    "propios/gominolas": [4.93, 2.7, 14.14, 19.2], "propios/miel": [4, 1, 17.6, 20],
+    "propios/mantequilla": [2.5, 7.5, 19, 13.5], "propios/conserva": [3.5, 6.5, 17, 12],
+    "propios/pulpo": [3, 3, 18, 18], "propios/mejillon": [4.88, 3.61, 15.38, 17.18],
+    "propios/bacon": [3, 6.038, 18, 12.424], "propios/isotonica": [7, 2, 10, 20],
+    "propios/omega": [3.921, 2.5, 16.279, 17.579], "propios/chips": [5, 3.5, 13.5, 17],
 }
 
 # archivo del pack -> (fuente, índices de los elementos que van en dorado)
@@ -90,6 +111,48 @@ MAP = {
     "aceitunas":     ("propios/aceitunas", [1]),            # el relleno de pimiento
     "embutidos":     ("propios/embutido", [3, 4, 5]),       # la grasa de la rodaja
     "postres":       ("propios/postre",   [1]),             # el caramelo del flan
+    # tercera tanda: iconos con identidad propia para lo que más se come y lo más repetido del catálogo
+    "platano":       ("lucide/banana",          [0]),        # el rabo
+    "citricos":      ("lucide/citrus",          [2, 3]),     # los gajos
+    "cereza":        ("lucide/cherry",          [3]),        # la hoja
+    "uvas":          ("lucide/grape",           [0]),        # el rabillo
+    "fresa":         ("propios/fresa",          [2]),        # las hojas (rediseñada: la redonda no gustó)
+    "arandanos":     ("propios/arandanos",      [4]),        # la hoja
+    "pina":          ("propios/pina",           [2]),        # la corona
+    "sandia":        ("tabler/melon-semillas",  [1]),        # las pepitas (añadidas a Tabler)
+    "aguacate":      ("tabler/avocado",         [1]),        # el hueso
+    "tomate":        ("propios/tomate",         [2]),        # el cáliz
+    "zanahoria":     ("lucide/carrot",          [1, 2]),     # las hojas
+    "lechuga":       ("lucide/leafy-green",     [1]),        # el nervio
+    "setas":         ("tabler/mushroom",        [1]),        # el pie
+    "pimiento":      ("tabler/pepper",          [1]),        # el rabo
+    "ajo":           ("propios/ajo",            [2]),        # los dientes
+    "maiz":          ("propios/maiz",           [2]),        # las hojas de la mazorca
+    "arroz":         ("propios/arroz",          [3]),        # los palillos (cuenco con el arroz a la vista)
+    "pan_molde":     ("tabler/bread-semillas",  [1]),        # la miga (añadida a Tabler)
+    "baguette":      ("tabler/baguette",        [1, 2, 3]),  # los cortes
+    "magdalena":     ("propios/magdalena",      [2]),        # el copete
+    "donut":         ("lucide/donut",           [1]),        # el agujero
+    "tarta":         ("lucide/cake-slice",      [0]),        # la guinda
+    "tortitas_americanas": ("propios/tortitas_americanas", [3]),  # el sirope
+    "gominolas":     ("propios/gominolas",      [1]),        # el brillo (osito de una sola silueta)
+    "piruleta":      ("lucide/lollipop",        [2]),        # la espiral
+    "helado_tarrina": ("lucide/ice-cream-bowl", [2]),        # la bola de arriba
+    "polo":          ("tabler/ice-cream",       [2, 3]),     # las franjas
+    "miel":          ("propios/miel",           [2, 4]),     # el chorreón y el cazo
+    "mantequilla":   ("propios/mantequilla",    [2]),        # la cara de arriba
+    "conserva":      ("propios/conserva",       [2]),        # la anilla de la lata
+    "pulpo":         ("propios/pulpo",          [2]),        # los ojos
+    "mejillon":      ("propios/mejillon",       [2]),        # la línea de la concha (dos mejillones cruzados)
+    "bacon":         ("propios/bacon",          [2]),        # la grasa
+    "agua":          ("tabler/bottle",          [2]),        # el nivel del agua
+    "licores":       ("lucide/martini-oliva",   [3]),        # la aceituna (añadida a Lucide)
+    "cava":          ("tabler/glass-champagne", [2]),        # la superficie
+    "batido":        ("tabler/milkshake",       [0]),        # la nata
+    "isotonica":     ("propios/isotonica",      [2]),        # el rayo
+    "omega":         ("propios/omega",          [2]),        # la gota de aceite
+    "chips":         ("propios/chips",          [1]),        # la patata frita
+    "sal":           ("tabler/salt",            [0, 1, 2]),  # los agujeros
 }
 
 ELEMENT = re.compile(r"<(path|circle|rect|line|ellipse|polyline|polygon)\b([^>]*?)/?>")

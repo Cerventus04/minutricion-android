@@ -669,4 +669,11 @@ object Db {
     )
 
     fun deleteWeight(day: String) = db.execSQL("DELETE FROM weights WHERE day=?", arrayOf(day))
+
+    /**
+     * Filas cambiadas desde que se abrió la base (INSERT/UPDATE/DELETE). Si no se ha movido,
+     * las pantallas que siguen vivas entre pestañas no necesitan releer nada.
+     */
+    fun changeStamp(): Long =
+        db.compileStatement("SELECT total_changes()").use { it.simpleQueryForLong() }
 }

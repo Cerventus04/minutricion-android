@@ -62,6 +62,8 @@ import org.ivansola.minutricion.data.Stats
 import org.ivansola.minutricion.ui.components.MacroSplitBar
 import org.ivansola.minutricion.ui.components.glass
 import java.time.LocalDate
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -102,15 +104,27 @@ data class ProgresoState(
     val weightChange30: Double? = null,
 )
 
-@Composable
-fun ProgresoScreen(contentPadding: PaddingValues) {
-    var refresh by remember { mutableIntStateOf(0) }
-    var showWeight by remember { mutableStateOf(false) }
-    var showScoreDetail by remember { mutableStateOf(false) }
-    var showCaloriesDetail by remember { mutableStateOf(false) }
-    var showWeightDetail by remember { mutableStateOf(false) }
-    val today = remember { LocalDate.now() }
-    val state = remember(refresh) {
+/**
+ * Datos de Progreso calculados fuera de la composición y guardados: 90 días de totales, pesos y
+ * score cuestan demasiado para hacerlos en el hilo principal al entrar en la pestaña. Se reusan
+ * mientras la base no cambie (Db.changeStamp) y sea el mismo día.
+ */
+object ProgresoData {
+    private class Snap(val state: ProgresoState, val stamp: Long, val day: LocalDate)
+    @Volatile private var snap: Snap? = null
+
+    fun fresh(): ProgresoState? =
+        snap?.takeIf { it.stamp == Db.changeStamp() && it.day == LocalDate.now() }?.state
+
+    fun get(): ProgresoState = fresh() ?: load()
+
+    private fun load(): ProgresoState {
+        val stamp = Db.changeStamp()
+        val today = LocalDate.now()
+        return compute(today).also { snap = Snap(it, stamp, today) }
+    }
+
+    private fun compute(today: LocalDate): ProgresoState {
         val meals = Db.getMeals()
         val targets = Logic.targets()
         val totals = Db.dailyTotals(today.minusDays(90).toString(), today.toString(), meals)
@@ -148,7 +162,7 @@ fun ProgresoScreen(contentPadding: PaddingValues) {
         val prevWeek = (1..7).map { totals[monday.minusDays(it.toLong()).toString()]?.kcal ?: 0.0 }
         val since30 = today.minusDays(30).toString()
 
-        ProgresoState(
+        return ProgresoState(
             score, colHex, label, profile?.goal, curW, startW, targetW, weeks,
             weeklyAvg, weekKcal, today.dayOfWeek.value - 1, lo, hi, maxV,
             series, ema, wdates, macroAvg, targets,
@@ -159,6 +173,23 @@ fun ProgresoScreen(contentPadding: PaddingValues) {
             weightRate = Stats.weeklyRate(weights.filter { it.first >= since30 }),
             weightChange30 = Stats.changeOver(weights, 30, today),
         )
+    }
+}
+
+@Composable
+fun ProgresoScreen(contentPadding: PaddingValues, visits: Int = 0) {
+    var refresh by remember { mutableIntStateOf(0) }
+    var showWeight by remember { mutableStateOf(false) }
+    var showScoreDetail by remember { mutableStateOf(false) }
+    var showCaloriesDetail by remember { mutableStateOf(false) }
+    var showWeightDetail by remember { mutableStateOf(false) }
+    // Normalmente ya está precargado (App); si no, se calcula aquí una vez.
+    var state by remember { mutableStateOf(ProgresoData.get()) }
+    // La pestaña sigue viva entre visitas: al volver o tras guardar algo se recalcula en segundo
+    // plano, y solo se recompone si el resultado ha cambiado.
+    LaunchedEffect(refresh, visits) {
+        val s = withContext(Dispatchers.IO) { ProgresoData.get() }
+        if (s != state) state = s
     }
     ProgresoContent(contentPadding, state,
         onUpdateWeight = { showWeight = true },
@@ -171,7 +202,7 @@ fun ProgresoScreen(contentPadding: PaddingValues) {
         WeightSheet(
             current = state.curWeight,
             lastDay = remember(refresh) { Db.latestWeight()?.first },
-            onSave = { kg -> Db.setWeight(today.toString(), kg); refresh++; showWeight = false },
+            onSave = { kg -> Db.setWeight(LocalDate.now().toString(), kg); refresh++; showWeight = false },
             onDismiss = { showWeight = false },
         )
     }

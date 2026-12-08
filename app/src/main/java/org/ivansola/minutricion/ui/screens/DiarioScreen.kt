@@ -221,8 +221,11 @@ private data class PickFoods(
 fun DiarioScreen(contentPadding: PaddingValues, visits: Int = 0) {
     val today = remember { LocalDate.now() }
     var refresh by remember { mutableIntStateOf(0) }
-    // La pantalla sigue viva al ir a otras pestañas (App): al volver se relee la BD.
-    LaunchedEffect(visits) { if (visits > 1) refresh++ }
+    // La pantalla sigue viva al ir a otras pestañas (App): al volver se relee la BD, pero solo si
+    // algo la ha cambiado; releer sin motivo recomponía todo el Diario (~18 ms) al volver.
+    val seenStamp = remember { longArrayOf(Db.changeStamp()) }
+    LaunchedEffect(refresh) { seenStamp[0] = Db.changeStamp() }
+    LaunchedEffect(visits) { if (visits > 1 && Db.changeStamp() != seenStamp[0]) refresh++ }
     var addMeal by remember { mutableStateOf<String?>(null) }
     var showPicker by remember { mutableStateOf(false) }
     var detailEntry by remember { mutableStateOf<Entry?>(null) }

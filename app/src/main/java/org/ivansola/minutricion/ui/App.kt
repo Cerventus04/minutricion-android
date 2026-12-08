@@ -99,7 +99,20 @@ fun App() {
     var dataVersion by remember { mutableIntStateOf(0) }
     // Veces que se ha vuelto al Diario: al volver relee la BD (lo cambiado en Progreso/Ajustes).
     var diarioVisits by remember { mutableIntStateOf(0) }
-    LaunchedEffect(tab) { if (tab == Tab.Diario) diarioVisits++ }
+    var progresoVisits by remember { mutableIntStateOf(0) }
+    // Progreso se crea en su primera visita y desde entonces sigue vivo, como el Diario.
+    var progresoOpened by remember { mutableStateOf(false) }
+    LaunchedEffect(tab) {
+        if (tab == Tab.Diario) diarioVisits++
+        if (tab == Tab.Progreso) progresoVisits++
+    }
+    // Precarga los datos de Progreso en segundo plano cuando el arranque ya ha pintado.
+    LaunchedEffect(Unit) {
+        kotlinx.coroutines.delay(1500)
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            org.ivansola.minutricion.ui.screens.ProgresoData.get()
+        }
+    }
     val backdrop = rememberGlassBackdrop()
     val density = LocalDensity.current
     val top = with(density) { WindowInsets.statusBars.getTop(this).toDp() }
@@ -120,9 +133,13 @@ fun App() {
                     Box(Modifier.fillMaxSize().keepAlive(tab == Tab.Diario)) {
                         DiarioScreen(inner, diarioVisits)
                     }
+                    if (progresoOpened || tab == Tab.Progreso) {
+                        Box(Modifier.fillMaxSize().keepAlive(tab == Tab.Progreso)) {
+                            ProgresoScreen(inner, progresoVisits)
+                        }
+                    }
                     when (tab) {
-                        Tab.Diario -> {}
-                        Tab.Progreso -> ProgresoScreen(inner)
+                        Tab.Diario, Tab.Progreso -> {}
                         Tab.Ajustes -> AjustesScreen(inner, onSaved = { tab = Tab.Diario },
                             onDataReplaced = { dataVersion++ })
                     }
@@ -130,7 +147,7 @@ fun App() {
             }
             org.ivansola.minutricion.ui.components.StatusBarScrim()
             GlassNavBar(
-                backdrop, tab, { tab = it },
+                backdrop, tab, { if (it == Tab.Progreso) progresoOpened = true; tab = it },
                 Modifier.align(Alignment.BottomCenter)
                     .padding(start = 18.dp, end = 18.dp, bottom = navBottom + 10.dp),
             )
@@ -142,12 +159,17 @@ fun App() {
 
 private val BAR_HEIGHT = 62.dp
 
-/** Deja el contenido compuesto pero, si no está activo, sin medir ni colocar (no pinta ni recibe toques). */
+/**
+ * Deja la pestaña compuesta, medida y en su propia capa; si no está activa, la aparta fuera de la
+ * pantalla (no se ve ni recibe toques). Al volver solo se mueve la capa: sin volver a medir ni a
+ * grabar el dibujo de toda la pestaña, que era lo que costaba ~10-14 ms al cambiar de pestaña.
+ */
 private fun Modifier.keepAlive(active: Boolean): Modifier = this.then(
     Modifier.layout { m, c ->
-        if (!active) return@layout layout(0, 0) {}
         val p = m.measure(c)
-        layout(p.width, p.height) { p.place(0, 0) }
+        layout(p.width, p.height) {
+            if (active) p.placeWithLayer(0, 0) else p.placeWithLayer(-p.width * 2, 0)
+        }
     }
 )
 
